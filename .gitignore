@@ -1,7 +1,25 @@
+# Java / Gradle
+.gradle/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDEs & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Frontend / Node
 node_modules/
 dist/
-.wrangler/
-.dev.vars*
-.claude/worktrees/
 test-results/
 playwright-report/
+
+# Local env & agent worktrees
+.env
+.env.local
+.claude/worktrees/

@@ -1,0 +1,25 @@
+# FootyPlanner v2
+
+A European football travel planner rebuilt from the ground up as a hands-on learning platform for Java 21, Spring Boot 3, PostgreSQL + PostGIS, observability, performance optimization, and microservices.
+
+- **Roadmap & ways of working:** Read [docs/PLAN.md](docs/PLAN.md) before starting any chunk.
+- **Architecture decisions:** Recorded in [docs/adr/](docs/adr/README.md).
+- **Domain terminology:** Defined in [GLOSSARY.md](GLOSSARY.md).
+
+## Layout
+
+- `backend/` (coming in Phase 0a): Java 21 / Spring Boot 3 modular monolith managed by Gradle (Kotlin DSL).
+- `frontend/`: React/Vite map UI carried over from v1 (dormant until Phase 1e, when it switches to an OpenAPI-generated client).
+- `packages/shared/`: Shared frontend TypeScript helpers (geo, travel, ICS).
+- `reference-data/`: Salvaged v1 ESPN JSON fixtures and venue override SQL used as input for Phase 1.
+- `docs/`: `PLAN.md` and `adr/`.
+
+## Collaboration Guardrails
+
+Follow the **6-Step Chunk Loop** in `docs/PLAN.md`:
+1. Scope the chunk (mini-spec).
+2. Explore design, trade-offs, reversibility, and under-the-hood mechanics before writing code.
+3. User drafts the ADR first for non-trivial decisions, then refine together.
+4. User writes a core hands-on slice.
+5. AI implements the remainder strictly to spec without unapproved abstractions or silent dependencies.
+6. Review against spec & ADR with "What breaks if..." failure scenarios.

@@ -13,7 +13,7 @@ Check:
 - **Bug fixes start from a reproducing test.** The diff includes a test that fails on the old code for the reported bug.
 - **Refactors keep their tests.** A change described as a refactor leaves existing test expectations unchanged and green. Edited expectations mean it changed behaviour, so the rules above apply.
 - **Skips name their exception.** Test-first can be skipped only for changes with no testable behaviour, and the PR says which exception applies:
-    - docs, ADRs, the plan, `CLAUDE.md` and this file
+    - docs, ADRs, the plan, `AGENTS.md` and this file
     - config values (measure their effect instead)
     - generated files (migrations, `worker-configuration.d.ts`, the route type declarations); test the behaviour that changed instead
     - pure styling and layout (check with a screenshot)
