@@ -6,7 +6,7 @@
 
 ## Context
 
-FootyPlanner v2 is a Java 21 / Spring Boot 3 backend starting as a modular monolith with the goal of extracting independent microservices in Phase 5. To make that transition clean, the monolith must be organized into strictly separated domain modules (`catalog`, `ingest`, `trips`, `auth`, `notifications`) without leaking internal classes or creating cyclic dependencies. We also want to enforce internal design patterns (such as MVC layering) within each module.
+FootyPlanner v2 is a Java 21 / Spring Boot 3 backend starting as a modular monolith with the goal of extracting independent microservices in Phase 5. To make that transition clean, the monolith must be organized into strictly separated domain modules (`catalog`, `ingest`, `trips`, `auth`, `notifications`) without leaking internal classes or creating cyclic dependencies. We also want to enforce internal design patterns (Pragmatic Clean layering: `api` / `application` / `domain` / `infrastructure`) within each module.
 
 ## Decision
 
@@ -15,7 +15,7 @@ Keep the monolith as a **single Gradle module (`:backend`)** and use **ArchUnit 
 Key reasons:
 
 1. **Prior familiarity:** Builds on previous experience with ArchUnit, keeping setup fast and readable.
-2. **Fine-grained control:** Lets us write explicit rules tailored to our needs—module isolation, cycle freedom, and internal MVC layering—rather than relying on a framework's opinionated automatic verification.
+2. **Fine-grained control:** Lets us write explicit rules tailored to our needs—module isolation, cycle freedom, and internal Pragmatic Clean layering—rather than relying on a framework's opinionated automatic verification.
 3. **Avoids premature multi-module overhead:** Keeps a single `build.gradle.kts` while domain boundaries are still evolving in Phases 0–4, and avoids pulling in Spring Modulith's runtime abstractions (such as its Event Publication Registry) so we can build and learn patterns like the Transactional Outbox ourselves in Phase 4.
 
 ## Alternatives considered

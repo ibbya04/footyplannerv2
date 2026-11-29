@@ -7,6 +7,8 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0001](0001-separate-repository-for-v2.md)                 | Separate repository for FootyPlanner v2        | Accepted | Moderate      |
 | [0002](0002-gradle-kotlin-dsl-build-tool.md)               | Use Gradle (Kotlin DSL) as the build tool      | Accepted | Moderate      |
 | [0003](0003-modular-monolith-boundaries-with-archunit.md)  | Single Gradle module with ArchUnit boundaries  | Accepted | Easy          |
+| [0004](0004-postgresql-with-postgis.md)                    | Use PostgreSQL with PostGIS as primary DB      | Accepted | Expensive     |
+| [0005](0005-pragmatic-clean-module-architecture.md)        | Pragmatic Clean architecture inside modules    | Accepted | Moderate      |
 
 ## Template
 

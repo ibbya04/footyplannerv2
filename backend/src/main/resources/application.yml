@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: footyplanner
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
