@@ -1,9 +1,18 @@
 spring:
   application:
     name: footyplanner
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/footyplanner}
+    username: ${DB_USER:footyplanner}
+    password: ${DB_PASSWORD:footyplanner}
+  flyway:
+    enabled: true
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+  endpoint:
+    health:
+      show-details: always

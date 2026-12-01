@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: imresamu/postgis:17-3.5
+    container_name: footyplanner-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-footyplanner}
+      POSTGRES_USER: ${POSTGRES_USER:-footyplanner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-footyplanner}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-footyplanner} -d ${POSTGRES_DB:-footyplanner}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
