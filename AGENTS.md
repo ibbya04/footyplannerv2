@@ -2,7 +2,8 @@
 
 A European football travel planner rebuilt from the ground up as a hands-on learning platform for Java 21, Spring Boot 3, PostgreSQL + PostGIS, observability, performance optimization, and microservices.
 
-- **Roadmap & ways of working:** Read [docs/PLAN.md](docs/PLAN.md) before starting any chunk.
+- **Roadmap:** Tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+- **Architecture plan & ways of working:** Read [docs/PLAN.md](docs/PLAN.md) before starting any chunk.
 - **Architecture decisions:** Recorded in [docs/adr/](docs/adr/README.md).
 - **Domain terminology:** Defined in [GLOSSARY.md](GLOSSARY.md).
 
