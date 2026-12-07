@@ -19,7 +19,7 @@ Each phase is broken into small vertical chunks (~1–3 sessions each) following
 
 **Goal:** Reach functional parity with v1's map and ingestion on Spring Boot + PostGIS, with real resilience and server-side spatial search.
 
-- [ ] **1a. Core database schema & PostGIS model:** Decide persistence library (ADR 0006); Flyway migrations for `competitions`, `teams`, `venues`, `venue_overrides`, `fixtures`, `fixture_changes`, plus spatial geography columns and `GiST` indexes.
+- [x] **1a. Core database schema & PostGIS model:** Decide persistence library (ADR 0006); Flyway migrations for `competitions`, `teams`, `venues`, `venue_overrides`, `fixtures`, `fixture_changes`, plus spatial geography columns and `GiST` indexes.
 - [ ] **1b. Ingestion pipeline & WireMock test harness:** Port ESPN & Photon HTTP clients (`RestClient`), idempotent diff/upsert logic, crest copying to MinIO/S3, and offline integration tests using **WireMock** (including upstream failures/403s/timeouts).
 - [ ] **1c. Upstream resilience & scheduling:** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) and a clean scheduler/queue mechanism for sweeps and live refreshes.
 - [ ] **1d. Catalog & Geospatial REST API:** Build `/api/v1/fixtures`, `/api/v1/competitions`, `/api/v1/status` with PostGIS radius & viewport queries, server-side pagination/filtering, RFC 7807 `ProblemDetail` errors, and OpenAPI docs.

@@ -1,0 +1,204 @@
+<svg viewBox="0 0 740 698" width="740" height="698" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    svg {
+      background: #0f1117;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .line { fill: none; stroke: #6b7280; stroke-opacity: 0.55; stroke-width: 1.5; }
+    .line-done { fill: none; stroke: #22c55e; stroke-opacity: 0.75; stroke-width: 1.5; }
+    .line-active { fill: none; stroke: #f59e0b; stroke-width: 1.75; }
+    .box { fill: #181b23; stroke: #2e3444; stroke-width: 1.25; rx: 8; }
+    .box-active { fill: rgba(245, 158, 11, 0.12); stroke: #f59e0b; stroke-width: 1.75; rx: 8; }
+    .box-done { fill: #181b23; stroke: #22c55e; stroke-width: 1.25; rx: 7; }
+    .box-todo { fill: transparent; stroke: #6b7280; stroke-opacity: 0.5; stroke-width: 1.25; stroke-dasharray: 4 3; rx: 7; }
+    .box-schema { fill: #232836; stroke: #2e3444; stroke-width: 1.25; rx: 6; }
+    .t-root { fill: #f3f4f6; font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .t-title { fill: #f3f4f6; font-size: 11px; font-weight: 700; text-anchor: middle; }
+    .t-title-muted { fill: #9ca3af; font-size: 11px; font-weight: 600; text-anchor: middle; }
+    .t-sub { fill: #9ca3af; font-size: 9.5px; text-anchor: middle; }
+    .t-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fill: #f3f4f6; font-size: 10.5px; font-weight: 600; }
+    .t-leaf-sub { fill: #9ca3af; font-size: 9.3px; }
+    .t-badge-done { fill: #22c55e; font-size: 9px; font-weight: 700; }
+    .t-badge-next { fill: #f59e0b; font-size: 9px; font-weight: 700; }
+    .legend-text { fill: #9ca3af; font-size: 10.5px; }
+  </style>
+
+  <g transform="translate(14, 14)">
+    <!-- Legend -->
+    <circle cx="14" cy="12" r="4" fill="#22c55e" />
+    <text x="24" y="15.5" class="legend-text">Decided / Done</text>
+    <rect x="116" y="8" width="10" height="8" rx="2" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.3" />
+    <text x="132" y="15.5" class="legend-text">Up next (Chunk 1b)</text>
+    <rect x="252" y="8" width="10" height="8" rx="2" fill="none" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="2 1.5" />
+    <text x="268" y="15.5" class="legend-text">Later chunks</text>
+
+    <!-- LEVEL 0: ROOT -->
+    <rect x="206" y="28" width="300" height="38" class="box" />
+    <text x="356" y="51" class="t-root">Phase 1: Core Domain Monolith</text>
+
+    <!-- Connectors: Root -> Level 1 -->
+    <path d="M 356 80 H 640" class="line" />
+    <path d="M 356 80 V 94 M 498 80 V 94 M 640 80 V 94" class="line" />
+    <path d="M 356 66 V 80 H 72 V 94" class="line-done" />
+    <path d="M 356 80 H 214 V 94" class="line-active" />
+
+    <!-- LEVEL 1: 5 CHUNKS -->
+    <rect x="6" y="94" width="132" height="46" class="box-done" />
+    <text x="72" y="113" class="t-title">1a. Schema &amp; PostGIS ✓</text>
+    <text x="72" y="128" class="t-badge-done" text-anchor="middle">Done · Steps 1–6</text>
+
+    <rect x="148" y="94" width="132" height="46" class="box-active" />
+    <text x="214" y="113" class="t-title">1b. Ingestion</text>
+    <text x="214" y="128" class="t-badge-next" text-anchor="middle">Next · ESPN · Photon</text>
+
+    <rect x="290" y="94" width="132" height="46" class="box-todo" />
+    <text x="356" y="113" class="t-title-muted">1c. Resilience</text>
+    <text x="356" y="128" class="t-sub">Resilience4j · Scheduler</text>
+
+    <rect x="432" y="94" width="132" height="46" class="box-todo" />
+    <text x="498" y="113" class="t-title-muted">1d. REST API</text>
+    <text x="498" y="128" class="t-sub">Geo search · OpenAPI</text>
+
+    <rect x="574" y="94" width="132" height="46" class="box-todo" />
+    <text x="640" y="113" class="t-title-muted">1e. Frontend</text>
+    <text x="640" y="128" class="t-sub">OpenAPI TS client</text>
+
+    <!-- Connectors: 1a -> Level 2 -->
+    <path d="M 72 140 V 156 H 650" class="line-done" />
+    <path d="M 164 156 V 172 M 383 156 V 172 M 514 156 V 172 M 650 156 V 172" class="line-done" />
+
+    <!-- LEVEL 2: 4 PILLARS OF 1a -->
+    <rect x="6" y="172" width="316" height="36" class="box-done" />
+    <text x="164" y="194" class="t-title">Database Schemas &amp; Tables ✓</text>
+
+    <rect x="332" y="172" width="102" height="36" class="box-done" />
+    <text x="383" y="194" class="t-title">Boundaries ✓</text>
+
+    <rect x="444" y="172" width="140" height="36" class="box-done" />
+    <text x="514" y="194" class="t-title">PostGIS &amp; Coords ✓</text>
+
+    <rect x="594" y="172" width="112" height="36" class="box-done" />
+    <text x="650" y="194" class="t-title">ADR &amp; Build ✓</text>
+
+    <!-- SUBTREE 1: SCHEMAS & TABLES -->
+    <path d="M 164 208 V 222 H 94 V 236 M 164 222 H 257 V 236" class="line-done" />
+
+    <rect x="6" y="236" width="176" height="28" class="box-schema" />
+    <text x="94" y="254" class="t-mono" text-anchor="middle">schema: catalog</text>
+
+    <rect x="192" y="236" width="130" height="28" class="box-schema" />
+    <text x="257" y="254" class="t-mono" text-anchor="middle">schema: ingest</text>
+
+    <path d="M 16 264 V 608" class="line-done" />
+    <path d="M 16 296 H 26 M 16 358 H 26 M 16 420 H 26 M 16 482 H 26 M 16 544 H 26 M 16 608 H 26" class="line-done" />
+
+    <rect x="26" y="274" width="156" height="48" class="box-done" />
+    <text x="34" y="290" class="t-mono">competitions</text>
+    <text x="174" y="290" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="304" class="t-leaf-sub">PK: slug (TEXT)</text>
+    <text x="34" y="316" class="t-leaf-sub">Seeded: 26 leagues/cups</text>
+
+    <rect x="26" y="334" width="156" height="48" class="box-done" />
+    <text x="34" y="350" class="t-mono">teams</text>
+    <text x="174" y="350" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="364" class="t-leaf-sub">PK: espn_id (TEXT)</text>
+    <text x="34" y="376" class="t-leaf-sub">Populated by ESPN</text>
+
+    <rect x="26" y="394" width="156" height="52" class="box-done" />
+    <text x="34" y="410" class="t-mono">venues</text>
+    <text x="174" y="410" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="424" class="t-leaf-sub">PK: venue_key (TEXT)</text>
+    <text x="34" y="438" class="t-leaf-sub">Starts empty · GiST index</text>
+
+    <rect x="26" y="458" width="156" height="48" class="box-done" />
+    <text x="34" y="474" class="t-mono">venue_overrides</text>
+    <text x="174" y="474" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="488" class="t-leaf-sub">PK: venue_key (TEXT)</text>
+    <text x="34" y="500" class="t-leaf-sub">Seeded: 54 manual fixes</text>
+
+    <rect x="26" y="518" width="156" height="48" class="box-done" />
+    <text x="34" y="534" class="t-mono">fixtures</text>
+    <text x="174" y="534" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="548" class="t-leaf-sub">PK: espn_id (TEXT)</text>
+    <text x="34" y="560" class="t-leaf-sub">FKs → comp, teams, venue</text>
+
+    <rect x="26" y="578" width="156" height="54" class="box-done" />
+    <text x="34" y="594" class="t-mono">fixture_changes</text>
+    <text x="174" y="594" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="34" y="608" class="t-leaf-sub">PK: id (BIGINT identity)</text>
+    <text x="34" y="622" class="t-leaf-sub">Append-only diff log</text>
+
+    <!-- ingest trunk line -->
+    <path d="M 202 264 V 358" class="line-done" />
+    <path d="M 202 298 H 212 M 202 358 H 212" class="line-done" />
+
+    <rect x="212" y="274" width="110" height="50" class="box-done" />
+    <text x="219" y="290" class="t-mono">ingest_queue</text>
+    <text x="315" y="290" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="219" y="304" class="t-leaf-sub">PK: (slug, month)</text>
+    <text x="219" y="316" class="t-leaf-sub">Sweep schedule</text>
+
+    <rect x="212" y="336" width="110" height="50" class="box-done" />
+    <text x="219" y="352" class="t-mono">ingest_runs</text>
+    <text x="315" y="352" class="t-badge-done" text-anchor="end">✓</text>
+    <text x="219" y="366" class="t-leaf-sub">PK: id (BIGINT)</text>
+    <text x="219" y="378" class="t-leaf-sub">Run audit log</text>
+
+    <!-- SUBTREE 2: MODULE BOUNDARIES -->
+    <path d="M 383 208 V 236" class="line-done" />
+    <rect x="332" y="236" width="102" height="100" class="box-done" />
+    <text x="383" y="253" class="t-badge-done" text-anchor="middle">DECIDED ✓</text>
+    <text x="383" y="270" class="t-title">Write Seam</text>
+    <text x="383" y="286" class="t-sub">ingest calls</text>
+    <text x="383" y="299" class="t-sub">catalog.api</text>
+    <text x="383" y="315" class="t-sub">No cross-schema</text>
+    <text x="383" y="327" class="t-sub">SQL writes</text>
+
+    <!-- SUBTREE 3: POSTGIS & COORDS -->
+    <path d="M 514 208 V 236" class="line-done" />
+    <rect x="444" y="236" width="140" height="82" class="box-done" />
+    <text x="514" y="252" class="t-badge-done" text-anchor="middle">DECIDED ✓</text>
+    <text x="514" y="268" class="t-title">Override Precedence</text>
+    <text x="514" y="283" class="t-sub">Materialize overrides</text>
+    <text x="514" y="296" class="t-sub">onto venues.location</text>
+    <text x="514" y="309" class="t-sub">so GiST index works</text>
+
+    <path d="M 514 318 V 336" class="line-done" />
+    <rect x="444" y="336" width="140" height="96" class="box-done" />
+    <text x="514" y="352" class="t-badge-done" text-anchor="middle">DECIDED ✓</text>
+    <text x="514" y="368" class="t-title">Coordinate Storage</text>
+    <text x="514" y="384" class="t-sub">lat / lng columns +</text>
+    <text x="514" y="397" class="t-sub">GENERATED STORED</text>
+    <text x="514" y="410" class="t-sub">geography(Point, 4326)</text>
+    <text x="514" y="423" class="t-sub">+ GiST index</text>
+
+    <!-- SUBTREE 4: ADR & EXECUTION STEPS -->
+    <path d="M 650 208 V 236" class="line-done" />
+    <rect x="594" y="236" width="112" height="84" class="box-done" />
+    <text x="650" y="252" class="t-badge-done" text-anchor="middle">ACCEPTED ✓</text>
+    <text x="650" y="268" class="t-title">ADR 0006</text>
+    <text x="650" y="284" class="t-sub">Spring JdbcClient</text>
+    <text x="650" y="297" class="t-sub">(plain JDBC)</text>
+    <text x="650" y="310" class="t-sub">docs/adr/0006</text>
+
+    <path d="M 650 320 V 338" class="line-done" />
+    <rect x="594" y="338" width="112" height="78" class="box-done" />
+    <text x="650" y="354" class="t-badge-done" text-anchor="middle">STEP 4 · DONE ✓</text>
+    <text x="650" y="370" class="t-title">SQL Migrations</text>
+    <text x="650" y="386" class="t-sub">V2 DDL verified</text>
+    <text x="650" y="399" class="t-sub">on real PostGIS</text>
+
+    <path d="M 650 416 V 434" class="line-done" />
+    <rect x="594" y="434" width="112" height="72" class="box-done" />
+    <text x="650" y="450" class="t-badge-done" text-anchor="middle">STEP 5 · DONE ✓</text>
+    <text x="650" y="466" class="t-title">V3, Repos &amp; Tests</text>
+    <text x="650" y="481" class="t-sub">Seed + Domain + JDBC</text>
+    <text x="650" y="494" class="t-sub">+ Testcontainers ✓</text>
+
+    <path d="M 650 506 V 524" class="line-done" />
+    <rect x="594" y="524" width="112" height="66" class="box-done" />
+    <text x="650" y="540" class="t-badge-done" text-anchor="middle">STEP 6 · DONE ✓</text>
+    <text x="650" y="556" class="t-title">Spec Review</text>
+    <text x="650" y="571" class="t-sub">"What breaks if..." ✓</text>
+  </g>
+</svg>
