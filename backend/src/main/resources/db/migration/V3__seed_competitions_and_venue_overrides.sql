@@ -1,0 +1,101 @@
+-- =============================================================================
+-- Seed competitions (26) and venue overrides (54) (Phase 1a)
+-- =============================================================================
+-- * Ported from reference-data/migrations/0001_seed.sql (competitions only),
+--   0003_villarreal_venue_override.sql, and 0004_venue_overrides.sql.
+-- * Intentionally skips the ~260 pre-geocoded venues from v1 so Phase 1b
+--   exercises Photon geocoding end-to-end against real data.
+-- * group_name and color are intentionally omitted (derived from group_key).
+-- =============================================================================
+
+INSERT INTO catalog.competitions (
+    slug, name, short_name, group_key, featured, sort_order, tbc_weeks, tbc_text, tbc_tv, active
+) VALUES
+    ('uefa.champions',     'Champions League',     'UCL',  'uefa',  TRUE,   0, 4, 'when UEFA publishes the schedule, usually well ahead', FALSE, TRUE),
+    ('uefa.europa',        'Europa League',        'UEL',  'uefa',  TRUE,   1, 4, 'when UEFA publishes the schedule, usually well ahead', FALSE, TRUE),
+    ('uefa.europa.conf',   'Conference League',    'UECL', 'uefa',  TRUE,   2, 4, 'when UEFA publishes the schedule, usually well ahead', FALSE, TRUE),
+    ('uefa.nations',       'Nations League',       'UNL',  'uefa',  FALSE,  3, 4, 'when UEFA publishes the schedule, usually well ahead', FALSE, TRUE),
+    ('uefa.euroq',         'Euro Qualifying',      'EQ',   'uefa',  FALSE,  4, 4, 'when UEFA publishes the schedule, usually well ahead', FALSE, TRUE),
+    ('eng.1',              'Premier League',       'PL',   'eng',   TRUE,   5, 5, 'about 5–6 weeks before',                               TRUE,  TRUE),
+    ('eng.2',              'Championship',         'CHA',  'eng',   FALSE,  6, 4, 'about 4 weeks before',                                 TRUE,  TRUE),
+    ('eng.fa',             'FA Cup',               'FAC',  'eng',   FALSE,  7, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('eng.league_cup',     'EFL Cup',              'EFL',  'eng',   FALSE,  8, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('esp.1',              'La Liga',              'LL',   'esp',   TRUE,   9, 2, 'only about 1–3 weeks before',                          TRUE,  TRUE),
+    ('esp.copa_del_rey',   'Copa del Rey',         'CDR',  'esp',   FALSE, 10, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('ita.1',              'Serie A',              'SA',   'ita',   TRUE,  11, 3, 'about 3–4 weeks before',                               TRUE,  TRUE),
+    ('ita.coppa_italia',   'Coppa Italia',         'CI',   'ita',   FALSE, 12, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('ger.1',              'Bundesliga',           'BL',   'ger',   TRUE,  13, 4, 'about 3–5 weeks before',                               TRUE,  TRUE),
+    ('ger.dfb_pokal',      'DFB-Pokal',            'DFB',  'ger',   FALSE, 14, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('fra.1',              'Ligue 1',              'L1',   'fra',   TRUE,  15, 3, 'about 3–4 weeks before',                               TRUE,  TRUE),
+    ('fra.coupe_de_france','Coupe de France',      'CDF',  'fra',   FALSE, 16, 2, 'about 2–3 weeks after the draw',                       TRUE,  TRUE),
+    ('ned.1',              'Eredivisie',           'ERE',  'other', FALSE, 17, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('por.1',              'Primeira Liga',        'POR',  'other', FALSE, 18, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('sco.1',              'Scottish Premiership', 'SPL',  'other', FALSE, 19, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('bel.1',              'Belgian Pro League',   'BEL',  'other', FALSE, 20, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('tur.1',              'Süper Lig',            'TUR',  'other', FALSE, 21, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('aut.1',              'Austrian Bundesliga',  'AUT',  'other', FALSE, 22, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('sui.1',              'Swiss Super League',   'SUI',  'other', FALSE, 23, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('den.1',              'Danish Superliga',     'DEN',  'other', FALSE, 24, 3, 'about 2–4 weeks before',                               TRUE,  TRUE),
+    ('gre.1',              'Greek Super League',   'GRE',  'other', FALSE, 25, 3, 'about 2–4 weeks before',                               TRUE,  TRUE)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO catalog.venue_overrides (venue_key, lat, lng, precision, note) VALUES
+    ('estadio de la cerámica|villarreal|spain', 39.94417, -0.10361, 'stadium', 'Photon matched Villarreal in Badajoz instead of Vila-real, Castellón'),
+    ('signal iduna park|aue|germany', 51.49267, 7.45177, 'stadium', 'ESPN lists city as Aue; Borussia Dortmund plays in Dortmund'),
+    ('estadio de o couto|orense|spain', 42.34049, -7.87578, 'stadium', 'Photon placed Orense in Valencia instead of Ourense, Galicia'),
+    ('stade gerard houllier|lyon|france', 50.51450, 1.58750, 'city', 'ESPN lists city as Lyon; Le Touquet plays in Le Touquet-Paris-Plage'),
+    ('stade michel-amand|buxerolles|france', 46.59518, 0.36417, 'stadium', 'Photon matched Buxerolles in Cote-d-Or instead of Buxerolles, Vienne'),
+    ('levadia municipal stadium|levadia|greece', 38.43590, 22.88284, 'stadium', 'Photon matched northern Greece instead of Livadeia'),
+    ('estadio de a lomba|villagarcía de arosa|spain', 42.58855, -8.76598, 'stadium', 'Photon matched Zamora instead of Vilagarcia de Arousa, Galicia'),
+    ('estadio municipal ciudad de tudela|tudela|spain', 42.05740, -1.61200, 'stadium', 'Photon matched Tudela de Duero instead of Tudela, Navarra'),
+    ('estadio balear|palma de mallorca|spain', 39.57408, 2.67748, 'stadium', 'Photon matched mainland Spain near Barcelona instead of Palma de Mallorca'),
+    ('stade municipal|senlis|france', 49.20810, 2.58750, 'stadium', 'Photon matched Senlis in Pas-de-Calais instead of Senlis, Oise'),
+    ('stade de l''aube|paris|france', 48.30756, 4.09846, 'stadium', 'ESPN lists city as Paris; Troyes plays in Troyes'),
+    ('kirbiyik holding stadyumu|antalya|türkiye', 36.56260, 32.07920, 'stadium', 'ESPN lists city as Antalya; Alanyaspor plays in Alanya'),
+    ('stade auguste delaune|bobigny|france', 49.24667, 4.02500, 'stadium', 'ESPN lists city as Bobigny; Stade Auguste-Delaune is in Reims'),
+    ('el collao|manises|spain', 38.69098, -0.49026, 'stadium', 'ESPN lists city as Manises; CD Alcoyano plays in Alcoy'),
+    ('campo do vao|galicia|spain', 42.19610, -8.79194, 'stadium', 'ESPN lists region Galicia; Coruxo plays in Vigo'),
+    ('crabble athletic ground|tonbridge, kent|england', 51.13781, 1.28488, 'stadium', 'ESPN lists city as Tonbridge; Dover Athletic plays in Dover'),
+    ('pankritio stadium|crete|greece', 35.33667, 25.10611, 'stadium', 'Pinned to Crete centroid near Rethymno instead of Heraklion'),
+    ('power horse stadium|almería|spain', 36.84000, -2.43528, 'stadium', 'Pinned to Almeria province centroid instead of UD Almeria Stadium'),
+    ('estadio el paloma|cantabria|spain', 43.40709, -3.41509, 'stadium', 'ESPN lists region Cantabria; CD Laredo plays in Laredo'),
+    ('tavernes de la valldigna|manises|spain', 39.07162, -0.26788, 'city', 'ESPN lists city as Manises instead of Tavernes de la Valldigna'),
+    ('samsun 19 mayis stadium|samsun|türkiye', 41.22778, 36.45750, 'stadium', 'Pinned to Samsun province centroid instead of Samsun 19 Mayis Stadium'),
+    ('so legal stadium|barrow-in-furness|england', 54.12333, -3.23500, 'stadium', 'Photon matched Bloomfield Road in Blackpool instead of Holker Street'),
+    ('estádio municipal de arouca|arouca|portugal', 40.92833, -8.24861, 'stadium', 'Photon matched a stadium in Penafiel instead of Arouca'),
+    ('estadio municipal de lebrija|lebrija|spain', 36.91604, -6.08121, 'stadium', 'Photon matched Estadio Municipal de Chapin in Jerez instead of Lebrija'),
+    ('the smisa stadium|paisley|scotland', 55.85056, -4.44389, 'stadium', 'Photon matched Rugby Park in Kilmarnock instead of St Mirren Park'),
+    ('sydbank park|haderslev|denmark', 55.26136, 9.48779, 'stadium', 'Photon matched a stadium in Kolding instead of Haderslev'),
+    ('esenyurt necmi kadioglu stadi|istanbul|türkiye', 41.02444, 28.69778, 'stadium', 'Pinned to central Istanbul instead of Esenyurt Necmi Kadioglu Stadium'),
+    ('eryaman stadium|ankara|türkiye', 39.98028, 32.61389, 'stadium', 'Pinned to central Ankara instead of Eryaman Stadium'),
+    ('stade georges lefèvre|paris|france', 48.91260, 2.08150, 'stadium', 'Photon matched Boulogne instead of Saint-Germain-en-Laye'),
+    ('stade le corbusier 1|firminy|france', 45.38337, 4.28797, 'stadium', 'Photon matched Stade Geoffroy-Guichard in Saint-Etienne instead of Firminy'),
+    ('stade marcel rosseel|loon-plage|france', 50.99305, 2.22306, 'stadium', 'Photon matched Stade Marcel-Tribut in Dunkerque instead of Loon-Plage'),
+    ('arasen stadion|lillestrøm|norway', 59.96278, 11.06361, 'stadium', 'Pinned to municipality centroid instead of Arasen Stadion'),
+    ('rcde stadium|barcelona|spain', 41.34778, 2.07556, 'stadium', 'Pinned to central Barcelona instead of RCDE Stadium in Cornella'),
+    ('mestalla stadium|manises|spain', 39.47472, -0.35833, 'stadium', 'ESPN lists city as Manises; Mestalla is in Valencia'),
+    ('yildiz entegre kocaeli stadyumu|kocaeli|türkiye', 40.77472, 30.01750, 'stadium', 'Pinned to Kocaeli city centre instead of Kocaeli Stadium'),
+    ('the cherry red records stadium|london|england', 51.43136, -0.18667, 'stadium', 'Photon matched former ground Kingsmeadow instead of Plough Lane'),
+    ('london stadium|london|england', 51.53861, -0.01639, 'stadium', 'Photon matched Emirates Stadium instead of London Stadium in Stratford'),
+    ('stadion hnk rijeka|rijeka|croatia', 45.34778, 14.40222, 'stadium', 'Photon missed Stadion Rujevica'),
+    ('göztepe gürsel aksel stadi|izmir|türkiye', 38.39682, 27.07595, 'stadium', 'Pinned to Izmir city centre instead of Gursel Aksel Stadium'),
+    ('fortuna arena|prague|czechia', 50.06750, 14.47150, 'stadium', 'Photon matched Sparta Prague stadium instead of Slavia Prague Fortuna Arena'),
+    ('olimpico|roma|italy', 41.93389, 12.45472, 'stadium', 'Pinned to Rome city centre instead of Stadio Olimpico'),
+    ('estádio da madeira|funchal|portugal', 32.67063, -16.88352, 'stadium', 'Photon matched Estadio do Maritimo instead of Estadio da Madeira'),
+    ('stade sainte-germaine|le bouscat|france', 44.87036, -0.61829, 'stadium', 'Photon matched another ground in Bordeaux instead of Le Bouscat'),
+    ('falkirk stadium|falkirk|scotland', 56.00528, -3.75278, 'stadium', 'Photon matched Grangemouth Stadium instead of Falkirk Stadium'),
+    ('stade omnisports fiesque duchesne|guadalupe|france', 16.26639, -61.58611, 'stadium', 'ESPN spelled Guadeloupe as Guadalupe; Photon matched Guadalupe, Spain'),
+    ('coventry building society arena|coventry|england', 52.44806, -1.49556, 'stadium', 'Pinned to Coventry city centre instead of Coventry Building Society Arena'),
+    ('toumba stadium|thessaloniki|greece', 40.61389, 22.97250, 'stadium', 'Pinned to Thessaloniki city centre instead of Toumba Stadium'),
+    ('vodafone park|istanbul|türkiye', 41.03917, 28.99417, 'stadium', 'Pinned to central Istanbul instead of Besiktas Park'),
+    ('stade vélodrome|marseille|france', 43.26972, 5.39583, 'stadium', 'Pinned to Marseille city centre instead of Stade Velodrome'),
+    ('estadio coliseum|getafe|spain', 40.32556, -3.71472, 'stadium', 'Pinned to Getafe city centre instead of Estadio Coliseum'),
+    ('roazhon park|rennes|france', 48.10750, -1.71278, 'stadium', 'Pinned to Rennes city centre instead of Roazhon Park'),
+    ('st. andrew''s stadium|birmingham|england', 52.47583, -1.86806, 'stadium', 'Pinned to Birmingham city centre instead of St Andrew''s'),
+    ('parken stadium|copenhagen|denmark', 55.70270, 12.57226, 'stadium', 'Pinned to Copenhagen city centre instead of Parken Stadium'),
+    ('stōk cae ras|wrexham|wales', 53.05182, -3.00366, 'stadium', 'Pinned to Wrexham city centre instead of Racecourse Ground')
+ON CONFLICT (venue_key) DO UPDATE SET
+    lat       = EXCLUDED.lat,
+    lng       = EXCLUDED.lng,
+    precision = EXCLUDED.precision,
+    note      = EXCLUDED.note;
