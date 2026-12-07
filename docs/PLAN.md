@@ -150,7 +150,7 @@ Rather than locking these in upfront, we will evaluate trade-offs and write an A
 - **Build tool:** Decided — Gradle with Kotlin DSL ([ADR 0002](adr/0002-gradle-kotlin-dsl-build-tool.md)).
 - **Module internal architecture (micro-architecture):** Decided — Pragmatic Clean (`api` / `application` / `domain` / `infrastructure`) enforced via ArchUnit ([ADR 0003](adr/0003-modular-monolith-boundaries-with-archunit.md), [ADR 0005](adr/0005-pragmatic-clean-module-architecture.md)).
 - **Primary database:** Decided — PostgreSQL + PostGIS ([ADR 0004](adr/0004-postgresql-with-postgis.md)).
-- **Persistence library:** Spring Data JPA / Hibernate vs jOOQ vs Spring Data JDBC (especially important given PostGIS queries and N+1 tradeoffs).
+- **Persistence library:** Decided — Spring `JdbcClient` / plain JDBC ([ADR 0006](adr/0006-spring-jdbc-client-for-persistence.md)).
 - **Message broker:** Apache Kafka vs RabbitMQ.
 - **Auth approach:** Spring Authorization Server vs custom JWT auth module vs Keycloak.
 - **Real-time transport:** SSE vs WebSockets.

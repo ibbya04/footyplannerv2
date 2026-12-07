@@ -9,6 +9,7 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0003](0003-modular-monolith-boundaries-with-archunit.md)  | Single Gradle module with ArchUnit boundaries  | Accepted | Easy          |
 | [0004](0004-postgresql-with-postgis.md)                    | Use PostgreSQL with PostGIS as primary DB      | Accepted | Expensive     |
 | [0005](0005-pragmatic-clean-module-architecture.md)        | Pragmatic Clean architecture inside modules    | Accepted | Moderate      |
+| [0006](0006-spring-jdbc-client-for-persistence.md)         | Use Spring JdbcClient (plain JDBC) persistence | Accepted | Moderate      |
 
 ## Template
 
