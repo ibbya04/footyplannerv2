@@ -20,7 +20,11 @@ Each phase is broken into small vertical chunks (~1–3 sessions each) following
 **Goal:** Reach functional parity with v1's map and ingestion on Spring Boot + PostGIS, with real resilience and server-side spatial search.
 
 - [x] **1a. Core database schema & PostGIS model:** Decide persistence library (ADR 0006); Flyway migrations for `competitions`, `teams`, `venues`, `venue_overrides`, `fixtures`, `fixture_changes`, plus spatial geography columns and `GiST` indexes.
-- [ ] **1b. Ingestion pipeline & WireMock test harness:** Port ESPN & Photon HTTP clients (`RestClient`), idempotent diff/upsert logic, crest copying to MinIO/S3, and offline integration tests using **WireMock** (including upstream failures/403s/timeouts).
+- [ ] **1b. Ingestion pipeline & WireMock test harness:**
+  - [x] Port ESPN & Photon HTTP clients (`RestClient`) + offline WireMock tests (including 403/429/503, timeouts, and malformed JSON).
+  - [ ] Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
+  - [ ] Crest copying to MinIO/S3 (add MinIO to `docker-compose.yml`).
+  - [ ] End-to-end offline integration tests with Testcontainers + WireMock.
 - [ ] **1c. Upstream resilience & scheduling:** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) and a clean scheduler/queue mechanism for sweeps and live refreshes.
 - [ ] **1d. Catalog & Geospatial REST API:** Build `/api/v1/fixtures`, `/api/v1/competitions`, `/api/v1/status` with PostGIS radius & viewport queries, server-side pagination/filtering, RFC 7807 `ProblemDetail` errors, and OpenAPI docs.
 - [ ] **1e. Frontend integration:** Point the existing React app (`frontend/`) at the Spring Boot API using OpenAPI-generated TypeScript types.

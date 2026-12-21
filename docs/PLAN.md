@@ -184,13 +184,13 @@ Every small chunk in the roadmap follows this rhythm:
 3. **You Draft the ADR First**
     - For any meaningful decision in the chunk, **you write the initial ADR draft** using the template below.
     - Writing it in your own words is the litmus test for understanding. We then review and refine the draft together—pressure-testing assumptions and blind spots—before locking it in.
-4. **You Write a Core Hands-On Slice**
-    - Agree on a focused, high-learning piece of code for **you** to write first (e.g., the Flyway SQL migration and PostGIS query, the core domain model/interfaces, a key Spring configuration bean, or the first failing test).
-    - This builds muscle memory without forcing you to hand-type repetitive boilerplate.
-5. **AI Implements the Remainder to Spec**
-    - I implement the remaining wiring, plumbing, edge cases, and test scaffolding strictly matching the agreed mini-spec, your ADR, and your code style—without introducing unapproved abstractions or silent new dependencies.
-6. **Review Against the Spec & "What Breaks If..." Check**
-    - Walk through the resulting diff together against the original mini-spec and ADR.
+4. **You Specify the Test Matrix & Failure Modes**
+    - Before implementation code is written, **you** define what behaviors, invariants, edge cases, and failure modes must be tested — then I pressure-test your list and flag any gaps.
+    - *(Optional)* If a chunk has a specific high-learning core piece you want to feel firsthand (e.g. a PostGIS SQL query or a tricky algorithm), you can opt to write that slice yourself — otherwise skip manual boilerplate and focus on directing and reviewing.
+5. **AI Implements Strictly to Your Spec**
+    - I implement the production code and tests strictly matching your agreed design, ADR, and test matrix—without introducing unapproved abstractions or silent new dependencies.
+6. **Active Diff Review & "What Breaks If..." Check**
+    - Walk through the resulting diff together against the original mini-spec, test matrix, and ADR.
     - Inspect non-obvious code, run tests / inspect SQL plans or traces, and stress-test understanding with quick failure scenarios (_"What happens if two requests hit this concurrently? What if the downstream times out?"_).
     - Only move to the next chunk once you feel comfortable owning and debugging what we just built.
 

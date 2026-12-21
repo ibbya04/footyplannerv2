@@ -1,19 +1,20 @@
 ---
 name: hands-on-learning-loop
 description: >-
-  Guides collaborative, hands-on engineering where the user deeply understands
-  every decision and layer they build. Use when the user wants to work through a
-  project phase, feature, or chunk interactively using the 6-Step Chunk Loop
-  (scope, design trade-offs, ADR, user hands-on slice, AI remainder, review)
-  paired with a live, updated top-down visual progress tree diagram.
+  Guides collaborative, architecture-first engineering where the user deeply
+  understands and directs every decision and layer they build. Use when the user
+  wants to work through a project phase, feature, or chunk interactively using
+  the 6-Step Chunk Loop (scope, design trade-offs, ADR, user-owned test matrix,
+  AI implementation to spec, active diff review) paired with a live, updated
+  top-down visual progress tree diagram.
 ---
 
 # Hands-On Learning Loop
 
 A structured collaboration workflow that replaces "vibe coding" with deliberate,
-high-understanding software engineering. The user owns every architectural
-decision, writes a core hands-on slice of each chunk, and tracks progress via a
-live top-down visual tree diagram.
+high-understanding software engineering. The user directs every architectural
+decision, defines the test matrix & failure modes, audits the resulting diffs,
+and tracks progress via a live top-down visual tree diagram.
 
 ## Core Guardrails
 
@@ -64,19 +65,23 @@ Keep each chunk small enough to hold in your head (~1–3 sessions).
   - `Consequences & Trade-offs` — what gets easier, harder, or riskier
   - `What would make us revisit this?` — concrete trigger to change course
 
-### Step 4 — User Writes a Core Hands-On Slice
-- Agree on a focused, high-learning piece of code for the user to write first
-  (e.g., Flyway SQL migration, core domain model/interface, key config bean, or
-  first failing test).
-- Avoid making the user hand-type repetitive boilerplate.
+### Step 4 — User Specifies the Test Matrix & Failure Modes
+- Before any code is written, have the **user** propose what behaviors,
+  invariants, edge cases, and failure modes must be tested; then pressure-test
+  the list and flag any missing cases.
+- **Do not** hand the user pre-designed `TODO` boilerplate to fill in. If the
+  user wants to write a specific high-learning slice firsthand (e.g., a PostGIS
+  SQL query or core algorithm), offer it as optional—otherwise let the user
+  focus on directing and reviewing.
 
-### Step 5 — AI Implements the Remainder to Spec
-- Implement the remaining wiring, edge cases, and test scaffolding strictly
-  matching the agreed mini-spec, ADR, and the user's code style.
+### Step 5 — AI Implements Strictly to Spec
+- Implement the production code and tests strictly matching the agreed
+  mini-spec, ADR, and user-defined test matrix.
 - Do not introduce unapproved abstractions or silent dependencies.
 
-### Step 6 — Review & "What Breaks If..." Check
-- Walk through the diff together against the original mini-spec and ADR.
+### Step 6 — Active Diff Review & "What Breaks If..." Check
+- Walk through the diff together against the original mini-spec, test matrix,
+  and ADR.
 - Run tests and inspect concrete evidence (query plans, logs, traces).
 - Stress-test understanding with 2–3 failure scenarios (*"What happens if two
   requests hit this concurrently? What if upstream times out?"*).

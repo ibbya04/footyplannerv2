@@ -21,6 +21,6 @@ Follow the **6-Step Chunk Loop** in `docs/PLAN.md`:
 1. Scope the chunk (mini-spec).
 2. Explore design, trade-offs, reversibility, and under-the-hood mechanics before writing code.
 3. User drafts the ADR first for non-trivial decisions, then refine together.
-4. User writes a core hands-on slice.
-5. AI implements the remainder strictly to spec without unapproved abstractions or silent dependencies.
-6. Review against spec & ADR with "What breaks if..." failure scenarios.
+4. User specifies the test matrix & failure modes before code is written (optional hands-on coding slice only when desired).
+5. AI implements production code & tests strictly to the user's spec and test matrix without unapproved abstractions or silent dependencies.
+6. Active diff review against spec, test matrix & ADR with "What breaks if..." failure scenarios.
