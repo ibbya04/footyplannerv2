@@ -16,3 +16,12 @@ management:
   endpoint:
     health:
       show-details: always
+
+ingest:
+  espn:
+    base-url: ${ESPN_BASE_URL:https://site.api.espn.com}
+  photon:
+    base-url: ${PHOTON_BASE_URL:https://photon.komoot.io}
+  connect-timeout: 5s
+  read-timeout: 10s
+  user-agent: FootyPlanner/2.0
