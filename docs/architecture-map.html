@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FootyPlanner v2 — Codebase & Data Flow Map</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      color: var(--foreground, #111827);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      --fb-fg: #111827;
+      --fb-muted: #64748b;
+      --fb-card: #f8fafc;
+      --fb-secondary: #f1f5f9;
+      --fb-border: #cbd5e1;
+      --fb-primary: #3b82f6;
+      --fb-success: #16a34a;
+      --fb-warning: #d97706;
+      --fb-destructive: #dc2626;
+      --fb-info: #0284c7;
+
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--foreground, var(--fb-fg));
+    }
+
+    /* Top feature flow buttons */
+    .flow-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flow-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: calc(var(--radius, 10px) * 0.75);
+      border: 1px solid var(--border, var(--fb-border));
+      background: var(--secondary, var(--fb-secondary));
+      color: var(--foreground, var(--fb-fg));
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .flow-btn:hover {
+      border-color: var(--primary, var(--fb-primary));
+    }
+
+    .flow-btn.active {
+      background: var(--primary, var(--fb-primary));
+      border-color: var(--primary, var(--fb-primary));
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    .flow-btn.active[data-flow="rollback"] {
+      background: var(--destructive, var(--fb-destructive));
+      border-color: var(--destructive, var(--fb-destructive));
+      color: var(--destructive-foreground, #ffffff);
+    }
+
+    .flow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    /* Diagram stage */
+    .stage {
+      background: var(--card, var(--fb-card));
+      border: 1px solid var(--border, var(--fb-border));
+      border-radius: var(--radius, 10px);
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    svg.arch {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* SVG base styles */
+    .zone-box {
+      fill: var(--secondary, var(--fb-secondary));
+      stroke: var(--border, var(--fb-border));
+      stroke-width: 1.25;
+      rx: 10;
+    }
+
+    .zone-box.dashed {
+      fill: transparent;
+      stroke-dasharray: 5 4;
+      opacity: 0.7;
+    }
+
+    .zone-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      fill: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .zone-sub {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 9.5px;
+      fill: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .node {
+      transition: opacity 0.22s ease;
+      cursor: default;
+    }
+
+    .node rect.card {
+      fill: var(--card, var(--fb-card));
+      stroke: var(--border, var(--fb-border));
+      stroke-width: 1.25;
+      rx: 7;
+      transition: stroke 0.22s ease, stroke-width 0.22s ease, fill 0.22s ease;
+    }
+
+    .node.ext rect.card {
+      fill: var(--secondary, var(--fb-secondary));
+      stroke-dasharray: 4 3;
+    }
+
+    .node.db rect.card {
+      fill: var(--secondary, var(--fb-secondary));
+    }
+
+    .node.facade rect.card {
+      stroke: color-mix(in srgb, var(--primary, var(--fb-primary)) 55%, var(--border, var(--fb-border)));
+    }
+
+    .node text.title {
+      font-size: 11px;
+      font-weight: 650;
+      fill: var(--foreground, var(--fb-fg));
+    }
+
+    .node text.sub {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 8.2px;
+      fill: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .node text.badge {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 8.2px;
+      font-weight: 600;
+      fill: var(--warning, var(--fb-warning));
+    }
+
+    .node text.badge-ok {
+      fill: var(--success, var(--fb-success));
+    }
+
+    /* Dimming & Highlighting */
+    .dimmed {
+      opacity: 0.22;
+    }
+
+    .node.hl-primary rect.card {
+      stroke: var(--primary, var(--fb-primary));
+      stroke-width: 2.2;
+      fill: color-mix(in srgb, var(--primary, var(--fb-primary)) 12%, var(--card, var(--fb-card)));
+    }
+
+    .node.hl-success rect.card {
+      stroke: var(--success, var(--fb-success));
+      stroke-width: 2.2;
+      fill: color-mix(in srgb, var(--success, var(--fb-success)) 12%, var(--card, var(--fb-card)));
+    }
+
+    .node.hl-warning rect.card {
+      stroke: var(--warning, var(--fb-warning));
+      stroke-width: 2.2;
+      fill: color-mix(in srgb, var(--warning, var(--fb-warning)) 14%, var(--card, var(--fb-card)));
+    }
+
+    .node.hl-danger rect.card {
+      stroke: var(--destructive, var(--fb-destructive));
+      stroke-width: 2.2;
+      fill: color-mix(in srgb, var(--destructive, var(--fb-destructive)) 14%, var(--card, var(--fb-card)));
+    }
+
+    /* Edges */
+    .edge {
+      fill: none;
+      stroke: color-mix(in srgb, var(--muted-foreground, var(--fb-muted)) 55%, transparent);
+      stroke-width: 1.5;
+      transition: opacity 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
+    }
+
+    .edge.active-flow {
+      stroke: var(--primary, var(--fb-primary));
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.85s linear infinite;
+    }
+
+    .edge.active-success {
+      stroke: var(--success, var(--fb-success));
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.85s linear infinite;
+    }
+
+    .edge.active-warning {
+      stroke: var(--warning, var(--fb-warning));
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.85s linear infinite;
+    }
+
+    .edge.active-danger {
+      stroke: var(--destructive, var(--fb-destructive));
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.85s linear infinite;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -20;
+      }
+    }
+
+    .step-badge-g {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .step-badge-g.visible {
+      opacity: 1;
+    }
+
+    .step-badge-circle {
+      fill: var(--primary, var(--fb-primary));
+      stroke: var(--card, var(--fb-card));
+      stroke-width: 1.5;
+    }
+
+    .step-badge-circle.danger {
+      fill: var(--destructive, var(--fb-destructive));
+    }
+
+    .step-badge-circle.success {
+      fill: var(--success, var(--fb-success));
+    }
+
+    .step-badge-text {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Bottom explanation & step scrubber */
+    .inspector {
+      background: var(--card, var(--fb-card));
+      border: 1px solid var(--border, var(--fb-border));
+      border-radius: var(--radius, 10px);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--foreground, var(--fb-fg));
+    }
+
+    .inspector-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted-foreground, var(--fb-muted));
+      margin: 0;
+    }
+
+    .overview-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .overview-card {
+      background: var(--secondary, var(--fb-secondary));
+      border: 1px solid var(--border, var(--fb-border));
+      border-radius: calc(var(--radius, 10px) * 0.7);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .overview-card strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--foreground, var(--fb-fg));
+      margin-bottom: 3px;
+    }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .step-pill {
+      appearance: none;
+      border: 1px solid var(--border, var(--fb-border));
+      background: var(--secondary, var(--fb-secondary));
+      color: var(--foreground, var(--fb-fg));
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--primary, var(--fb-primary));
+    }
+
+    .step-pill.active {
+      background: color-mix(in srgb, var(--primary, var(--fb-primary)) 16%, transparent);
+      border-color: var(--primary, var(--fb-primary));
+      color: var(--primary, var(--fb-primary));
+      font-weight: 600;
+    }
+
+    .step-pill.active.danger {
+      background: color-mix(in srgb, var(--destructive, var(--fb-destructive)) 16%, transparent);
+      border-color: var(--destructive, var(--fb-destructive));
+      color: var(--destructive, var(--fb-destructive));
+    }
+
+    .step-detail {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--foreground, var(--fb-fg));
+      background: var(--secondary, var(--fb-secondary));
+      border-radius: calc(var(--radius, 10px) * 0.7);
+      padding: 12px 14px;
+      border-left: 3.5px solid var(--primary, var(--fb-primary));
+    }
+
+    .step-detail.danger {
+      border-left-color: var(--destructive, var(--fb-destructive));
+    }
+
+    .step-detail code {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 12.2px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 10%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Feature Flow Selector Buttons -->
+    <div class="flow-bar" role="tablist" aria-label="Feature Data Flows">
+      <button class="flow-btn active" type="button" data-flow="overview">
+        <span class="flow-dot"></span> Overview
+      </button>
+      <button class="flow-btn" type="button" data-flow="espn">
+        <span class="flow-dot"></span> ESPN Ingestion
+      </button>
+      <button class="flow-btn" type="button" data-flow="photon">
+        <span class="flow-dot"></span> Photon Geocoding
+      </button>
+      <button class="flow-btn" type="button" data-flow="rollback">
+        <span class="flow-dot"></span> Failure &amp; Rollback
+      </button>
+    </div>
+
+    <!-- Interactive Architecture SVG -->
+    <div class="stage">
+      <svg class="arch" viewBox="0 0 700 475" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FootyPlanner v2 Modular Monolith Architecture and Data Flow">
+        <defs>
+          <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--muted-foreground, #94a3b8)" opacity="0.65" />
+          </marker>
+          <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--primary, #3b82f6)" />
+          </marker>
+          <marker id="arrow-success" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--success, #16a34a)" />
+          </marker>
+          <marker id="arrow-warning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--warning, #d97706)" />
+          </marker>
+          <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--destructive, #dc2626)" />
+          </marker>
+        </defs>
+
+        <!-- ==================== ROW 1: EXTERNAL UPSTREAMS ==================== -->
+        <text x="16" y="16" class="zone-label">External Upstreams</text>
+
+        <g class="node ext" id="node-espn">
+          <rect class="card" x="16" y="24" width="165" height="44" />
+          <text class="title" x="28" y="43">ESPN Scoreboard API</text>
+          <text class="sub" x="28" y="58">HTTPS JSON · fixtures/scores</text>
+        </g>
+
+        <g class="node ext" id="node-photon">
+          <rect class="card" x="200" y="24" width="165" height="44" />
+          <text class="title" x="212" y="43">Photon / OSM Geocoder</text>
+          <text class="sub" x="212" y="58">HTTPS GeoJSON · lat/lng</text>
+        </g>
+
+        <!-- Upcoming modules strip (top right) -->
+        <text x="410" y="16" class="zone-label">Planned Modules (Phases 3–4)</text>
+        <g class="node" id="node-planned">
+          <rect class="zone-box dashed" x="410" y="24" width="274" height="44" rx="7" />
+          <text class="sub" x="424" y="44">auth · trips · notifications</text>
+          <text class="sub" x="424" y="58">Isolated packages &amp; schemas (ArchUnit)</text>
+        </g>
+
+        <!-- ==================== ROW 2: MODULAR MONOLITH ==================== -->
+        <!-- INGEST MODULE -->
+        <rect class="zone-box" x="16" y="92" width="320" height="252" />
+        <text x="28" y="110" class="zone-label">ingest module</text>
+        <text x="128" y="110" class="zone-sub">com.footyplanner.ingest</text>
+
+        <g class="node" id="node-espn-client">
+          <rect class="card" x="28" y="122" width="142" height="50" />
+          <text class="title" x="38" y="140">EspnScoreboardClient</text>
+          <text class="sub" x="38" y="153">infra · RestClient</text>
+          <text class="sub" x="38" y="165">→ FetchedScoreboard</text>
+        </g>
+
+        <g class="node" id="node-photon-client">
+          <rect class="card" x="182" y="122" width="142" height="50" />
+          <text class="title" x="192" y="140">PhotonGeocoderClient</text>
+          <text class="sub" x="192" y="153">infra · RestClient</text>
+          <text class="sub" x="192" y="165">→ GeocodeResult</text>
+        </g>
+
+        <g class="node" id="node-ingest-svc">
+          <rect class="card" x="28" y="196" width="296" height="54" />
+          <text class="title" x="38" y="214">ScoreboardIngestionService</text>
+          <text class="sub" x="38" y="227">application · orchestrates fetch → sync → audit</text>
+          <text class="badge" x="38" y="241">NO @Transactional (no DB conn held during HTTP)</text>
+        </g>
+
+        <g class="node" id="node-ingest-repo">
+          <rect class="card" x="28" y="274" width="142" height="56" />
+          <text class="title" x="38" y="292">JdbcIngestRunRepo</text>
+          <text class="sub" x="38" y="305">infra · JdbcClient</text>
+          <text class="sub" x="38" y="318">start() / finish(OK|ERR)</text>
+        </g>
+
+        <g class="node" id="node-sync-adapter">
+          <rect class="card" x="182" y="274" width="142" height="56" />
+          <text class="title" x="192" y="292">InProcessSyncAdapter</text>
+          <text class="sub" x="192" y="305">impl CatalogSyncPort</text>
+          <text class="sub" x="192" y="318">ACL → SyncCommand</text>
+        </g>
+
+        <!-- MODULE BOUNDARY LINE -->
+        <line x1="350" y1="96" x2="350" y2="340" stroke="var(--border, #cbd5e1)" stroke-width="1.25" stroke-dasharray="4 4" />
+        <text x="350" y="87" text-anchor="middle" class="zone-sub">ArchUnit boundary</text>
+
+        <!-- CATALOG MODULE -->
+        <rect class="zone-box" x="364" y="92" width="320" height="252" />
+        <text x="376" y="110" class="zone-label">catalog module</text>
+        <text x="485" y="110" class="zone-sub">com.footyplanner.catalog</text>
+
+        <g class="node facade" id="node-catalog-api">
+          <rect class="card" x="376" y="122" width="296" height="48" />
+          <text class="title" x="386" y="140">CatalogIngestionApi</text>
+          <text class="sub" x="386" y="153">api · public facade (only allowed cross-module entry)</text>
+          <text class="sub" x="386" y="164">SyncScoreboardCommand → ScoreboardSyncBatch</text>
+        </g>
+
+        <g class="node" id="node-catalog-svc">
+          <rect class="card" x="376" y="196" width="296" height="54" />
+          <text class="title" x="386" y="214">CatalogIngestionService</text>
+          <text class="sub" x="386" y="227">application · VenueKey · FixtureDiffer · parent-first</text>
+          <text class="badge badge-ok" x="386" y="241">@Transactional (single atomic batch per scoreboard)</text>
+        </g>
+
+        <g class="node" id="node-catalog-repos">
+          <rect class="card" x="376" y="274" width="296" height="56" />
+          <text class="title" x="386" y="292">Catalog JDBC Repositories</text>
+          <text class="sub" x="386" y="305">infra · JdbcClient (ON CONFLICT upserts)</text>
+          <text class="sub" x="386" y="318">Competition · Team · Venue · Fixture · FixtureChange</text>
+        </g>
+
+        <!-- ==================== ROW 3: POSTGRESQL + POSTGIS ==================== -->
+        <text x="350" y="366" text-anchor="middle" class="zone-label">PostgreSQL 16 + PostGIS · Zero cross-schema FKs</text>
+
+        <g class="node db" id="node-db-ingest">
+          <rect class="card" x="16" y="376" width="320" height="78" />
+          <text class="title" x="28" y="396">Schema: ingest.*</text>
+          <text class="sub" x="28" y="412">• ingest.ingest_runs   (audit: running / ok / error)</text>
+          <text class="sub" x="28" y="426">• ingest.ingest_queue  (per competition + year_month)</text>
+          <text class="sub" x="28" y="442">Owned exclusively by ingest module</text>
+        </g>
+
+        <g class="node db" id="node-db-catalog">
+          <rect class="card" x="364" y="376" width="320" height="78" />
+          <text class="title" x="376" y="396">Schema: catalog.*</text>
+          <text class="sub" x="376" y="412">• competitions · teams · venues (PostGIS GiST)</text>
+          <text class="sub" x="376" y="426">• venue_overrides · fixtures · fixture_changes</text>
+          <text class="sub" x="376" y="442">Owned exclusively by catalog module</text>
+        </g>
+
+        <!-- ==================== CONNECTOR ARROWS ==================== -->
+        <!-- ESPN -> EspnScoreboardClient -->
+        <path id="edge-espn-fetch" class="edge" d="M 99 68 L 99 122" marker-end="url(#arrow-muted)" />
+
+        <!-- Photon -> PhotonGeocoderClient -->
+        <path id="edge-photon-fetch" class="edge" d="M 260 68 L 260 122" marker-end="url(#arrow-muted)" />
+
+        <!-- EspnScoreboardClient -> ScoreboardIngestionService -->
+        <path id="edge-client-to-svc" class="edge" d="M 99 172 L 99 196" marker-end="url(#arrow-muted)" />
+
+        <!-- ScoreboardIngestionService -> JdbcIngestRunRepo -->
+        <path id="edge-svc-to-runrepo" class="edge" d="M 99 250 L 99 274" marker-end="url(#arrow-muted)" />
+
+        <!-- JdbcIngestRunRepo -> ingest.* DB -->
+        <path id="edge-runrepo-to-db" class="edge" d="M 99 330 L 99 376" marker-end="url(#arrow-muted)" />
+
+        <!-- ScoreboardIngestionService -> InProcessSyncAdapter -->
+        <path id="edge-svc-to-adapter" class="edge" d="M 253 250 L 253 274" marker-end="url(#arrow-muted)" />
+
+        <!-- InProcessSyncAdapter -> CatalogIngestionApi (cross-module boundary!) -->
+        <path id="edge-adapter-to-api" class="edge" d="M 324 302 L 350 302 L 350 146 L 376 146" marker-end="url(#arrow-muted)" />
+
+        <!-- CatalogIngestionApi -> CatalogIngestionService -->
+        <path id="edge-api-to-catsvc" class="edge" d="M 524 170 L 524 196" marker-end="url(#arrow-muted)" />
+
+        <!-- CatalogIngestionService -> Catalog JDBC Repos -->
+        <path id="edge-catsvc-to-repos" class="edge" d="M 524 250 L 524 274" marker-end="url(#arrow-muted)" />
+
+        <!-- Catalog JDBC Repos -> catalog.* DB -->
+        <path id="edge-repos-to-db" class="edge" d="M 524 330 L 524 376" marker-end="url(#arrow-muted)" />
+
+        <!-- PhotonGeocoderClient -> Catalog API (planned boundary via catalog.api, never direct to repos) -->
+        <path id="edge-photon-to-venues" class="edge" d="M 324 147 L 376 147" stroke-dasharray="3 3" opacity="0.5" marker-end="url(#arrow-muted)" />
+
+        <!-- ==================== STEP NUMBER BADGES ==================== -->
+        <g class="step-badge-g" id="badge-1" transform="translate(83, 353)">
+          <circle class="step-badge-circle" r="9.5" />
+          <text class="step-badge-text">1</text>
+        </g>
+        <g class="step-badge-g" id="badge-2" transform="translate(83, 95)">
+          <circle class="step-badge-circle" r="9.5" />
+          <text class="step-badge-text">2</text>
+        </g>
+        <g class="step-badge-g" id="badge-3" transform="translate(350, 224)">
+          <circle class="step-badge-circle" r="9.5" />
+          <text class="step-badge-text">3</text>
+        </g>
+        <g class="step-badge-g" id="badge-4" transform="translate(508, 353)">
+          <circle class="step-badge-circle" r="9.5" />
+          <text class="step-badge-text">4</text>
+        </g>
+        <g class="step-badge-g" id="badge-5" transform="translate(115, 353)">
+          <circle class="step-badge-circle success" r="9.5" />
+          <text class="step-badge-text">5</text>
+        </g>
+        <g class="step-badge-g" id="badge-p1" transform="translate(244, 95)">
+          <circle class="step-badge-circle" r="9.5" />
+          <text class="step-badge-text">1</text>
+        </g>
+        <g class="step-badge-g" id="badge-p2" transform="translate(508, 353)">
+          <circle class="step-badge-circle success" r="9.5" />
+          <text class="step-badge-text">2</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Flow Inspector & Step-through Controls -->
+    <div class="inspector" id="inspector">
+      <div class="inspector-head">
+        <div class="inspector-title" id="inspector-title">Modular Monolith Overview</div>
+      </div>
+      <p class="inspector-desc" id="inspector-desc">
+        Click any feature flow above to highlight how data moves across external APIs, ArchUnit module boundaries, and PostgreSQL schemas.
+      </p>
+      <div class="overview-cards" id="overview-cards">
+        <div class="overview-card">
+          <strong>Strict Module Boundaries</strong>
+          ArchUnit enforces that <code>ingest</code> can only call <code>catalog.api</code> — never its domain, application, or JDBC repositories.
+        </div>
+        <div class="overview-card">
+          <strong>Module-Owned Transactions</strong>
+          <code>ingest</code> holds no DB transaction during HTTP I/O; <code>catalog</code> commits or rolls back each scoreboard batch atomically.
+        </div>
+      </div>
+      <div class="step-pills" id="step-pills" style="display:none;"></div>
+      <div class="step-detail" id="step-detail" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_NODES = [
+      "node-espn", "node-photon", "node-planned",
+      "node-espn-client", "node-photon-client", "node-ingest-svc",
+      "node-ingest-repo", "node-sync-adapter",
+      "node-catalog-api", "node-catalog-svc", "node-catalog-repos",
+      "node-db-ingest", "node-db-catalog"
+    ];
+
+    const ALL_EDGES = [
+      "edge-espn-fetch", "edge-photon-fetch", "edge-client-to-svc",
+      "edge-svc-to-runrepo", "edge-runrepo-to-db", "edge-svc-to-adapter",
+      "edge-adapter-to-api", "edge-api-to-catsvc", "edge-catsvc-to-repos",
+      "edge-repos-to-db", "edge-photon-to-venues"
+    ];
+
+    const ALL_BADGES = ["badge-1", "badge-2", "badge-3", "badge-4", "badge-5", "badge-p1", "badge-p2"];
+
+    const FLOWS = {
+      overview: {
+        title: "Modular Monolith Overview",
+        desc: "Pragmatic Clean modules enforced by ArchUnit (ADRs 0003 & 0005). Modules only talk through public api facades and own separate Postgres schemas so they can split into microservices in Phase 5.",
+        steps: []
+      },
+      espn: {
+        title: "ESPN Scoreboard Ingestion (Happy Path)",
+        desc: "End-to-end path from ESPN's HTTP API through ingest orchestration, across the catalog.api boundary, into PostgreSQL.",
+        full: {
+          nodes: {
+            "node-espn": "hl-primary",
+            "node-espn-client": "hl-primary",
+            "node-ingest-svc": "hl-primary",
+            "node-ingest-repo": "hl-success",
+            "node-db-ingest": "hl-success",
+            "node-sync-adapter": "hl-primary",
+            "node-catalog-api": "hl-primary",
+            "node-catalog-svc": "hl-success",
+            "node-catalog-repos": "hl-success",
+            "node-db-catalog": "hl-success"
+          },
+          edges: {
+            "edge-espn-fetch": "active-flow",
+            "edge-client-to-svc": "active-flow",
+            "edge-svc-to-runrepo": "active-success",
+            "edge-runrepo-to-db": "active-success",
+            "edge-svc-to-adapter": "active-flow",
+            "edge-adapter-to-api": "active-flow",
+            "edge-api-to-catsvc": "active-success",
+            "edge-catsvc-to-repos": "active-success",
+            "edge-repos-to-db": "active-success"
+          },
+          badges: [
+            { id: "badge-1", kind: "" },
+            { id: "badge-2", kind: "" },
+            { id: "badge-3", kind: "" },
+            { id: "badge-4", kind: "success" },
+            { id: "badge-5", kind: "success" }
+          ]
+        },
+        steps: [
+          {
+            label: "All Steps",
+            detail: "Full pipeline: <code>ingest</code> starts an audit row, fetches ESPN JSON with no DB transaction open, crosses <code>catalog.api</code> into one atomic <code>@Transactional</code> upsert/diff batch, then marks the run <code>ok</code>.",
+            useFull: true
+          },
+          {
+            label: "1. Start Audit Run",
+            detail: "<code>ScoreboardIngestionService</code> validates inputs, formats target <code>slug:from..to</code>, and inserts a <code>running</code> row in <code>ingest.ingest_runs</code> via <code>JdbcIngestRunRepository</code>.",
+            nodes: { "node-ingest-svc": "hl-primary", "node-ingest-repo": "hl-primary", "node-db-ingest": "hl-primary" },
+            edges: { "edge-svc-to-runrepo": "active-flow", "edge-runrepo-to-db": "active-flow" },
+            badges: [{ id: "badge-1", kind: "" }]
+          },
+          {
+            label: "2. Fetch ESPN JSON",
+            detail: "<code>EspnScoreboardClient</code> calls ESPN over HTTP (<code>RestClient</code>) and parses JSON into an immutable <code>FetchedScoreboard</code>. Because <code>ScoreboardIngestionService</code> is NOT <code>@Transactional</code>, zero HikariCP connections are held during HTTP I/O.",
+            nodes: { "node-espn": "hl-primary", "node-espn-client": "hl-primary", "node-ingest-svc": "hl-primary" },
+            edges: { "edge-espn-fetch": "active-flow", "edge-client-to-svc": "active-flow" },
+            badges: [{ id: "badge-2", kind: "" }]
+          },
+          {
+            label: "3. Cross Module Boundary",
+            detail: "<code>ScoreboardIngestionService</code> calls outbound port <code>CatalogSyncPort</code>. <code>InProcessCatalogSyncAdapter</code> (Anti-Corruption Layer) maps to <code>SyncScoreboardCommand</code> and calls <code>catalog.api.CatalogIngestionApi</code>.",
+            nodes: { "node-ingest-svc": "hl-primary", "node-sync-adapter": "hl-primary", "node-catalog-api": "hl-primary" },
+            edges: { "edge-svc-to-adapter": "active-flow", "edge-adapter-to-api": "active-flow" },
+            badges: [{ id: "badge-3", kind: "" }]
+          },
+          {
+            label: "4. Atomic Catalog Upsert & Diff",
+            detail: "<code>CatalogIngestionService.syncScoreboard</code> opens one <code>@Transactional</code> batch: verifies <code>competitions</code>, deduplicates &amp; upserts <code>teams</code> &amp; <code>venues</code> (deriving <code>VenueKey</code>), runs <code>FixtureDiffer</code>, upserts <code>fixtures</code>, and appends <code>fixture_changes</code> in <code>catalog.*</code>.",
+            nodes: { "node-catalog-api": "hl-primary", "node-catalog-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
+            edges: { "edge-api-to-catsvc": "active-success", "edge-catsvc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
+            badges: [{ id: "badge-4", kind: "success" }]
+          },
+          {
+            label: "5. Finish Audit Run",
+            detail: "<code>CatalogIngestionApi</code> returns <code>SyncScoreboardResult(fixturesUpserted, changesDetected)</code>. <code>ScoreboardIngestionService</code> updates <code>ingest.ingest_runs</code> to <code>status = 'ok'</code> with the counts.",
+            nodes: { "node-ingest-svc": "hl-success", "node-ingest-repo": "hl-success", "node-db-ingest": "hl-success" },
+            edges: { "edge-svc-to-runrepo": "active-success", "edge-runrepo-to-db": "active-success" },
+            badges: [{ id: "badge-5", kind: "success" }]
+          }
+        ]
+      },
+      photon: {
+        title: "Photon Venue Geocoding (Client Built · Sync via catalog.api)",
+        desc: "PhotonGeocoderClient only fetches coordinates from Photon; it NEVER writes to catalog.* directly. Any venue update must cross the ArchUnit boundary through catalog.api.",
+        full: {
+          nodes: {
+            "node-photon": "hl-primary",
+            "node-photon-client": "hl-primary",
+            "node-catalog-api": "hl-primary",
+            "node-catalog-svc": "hl-success",
+            "node-catalog-repos": "hl-success",
+            "node-db-catalog": "hl-success"
+          },
+          edges: {
+            "edge-photon-fetch": "active-flow",
+            "edge-photon-to-venues": "active-flow",
+            "edge-api-to-catsvc": "active-success",
+            "edge-catsvc-to-repos": "active-success",
+            "edge-repos-to-db": "active-success"
+          },
+          badges: [
+            { id: "badge-p1", kind: "" },
+            { id: "badge-p2", kind: "success" }
+          ]
+        },
+        steps: [
+          {
+            label: "All Steps",
+            detail: "<code>PhotonGeocoderClient</code> (built in 1b.1) fetches GeoJSON from Photon and returns a <code>GeocodeResult</code>. Just like ESPN ingestion, persisting those coordinates must cross the module boundary via <code>catalog.api</code> into <code>catalog</code>'s service &amp; <code>JdbcVenueRepository</code> — never directly from <code>ingest</code> to <code>catalog.*</code>.",
+            useFull: true
+          },
+          {
+            label: "1. Query Photon API (Built)",
+            detail: "<code>PhotonGeocoderClient</code> sends the venue query to Photon via <code>RestClient</code>, picks the best GeoJSON feature, and returns an in-memory <code>GeocodeResult(lat, lng, precision)</code>. No database access happens here.",
+            nodes: { "node-photon": "hl-primary", "node-photon-client": "hl-primary" },
+            edges: { "edge-photon-fetch": "active-flow" },
+            badges: [{ id: "badge-p1", kind: "" }]
+          },
+          {
+            label: "2. Persist via catalog.api → PostGIS",
+            detail: "To store coordinates, <code>ingest</code> must pass them through <code>catalog.api</code> (same ADR 0007 pattern as ESPN). Inside <code>catalog</code>, <code>JdbcVenueRepository.upsert</code> respects <code>catalog.venue_overrides</code> first and lets Postgres compute the <code>GiST</code>-indexed <code>location</code> column.",
+            nodes: { "node-catalog-api": "hl-primary", "node-catalog-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
+            edges: { "edge-photon-to-venues": "active-flow", "edge-api-to-catsvc": "active-success", "edge-catsvc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
+            badges: [{ id: "badge-p2", kind: "success" }]
+          }
+        ]
+      },
+      rollback: {
+        title: "Mid-Batch Failure & Rollback (ADR 0007)",
+        desc: "Why ingest and catalog own separate transactions: if Postgres fails mid-batch in catalog, catalog.* rolls back completely while ingest.ingest_runs still records status = 'error'.",
+        danger: true,
+        full: {
+          nodes: {
+            "node-ingest-svc": "hl-warning",
+            "node-ingest-repo": "hl-warning",
+            "node-db-ingest": "hl-warning",
+            "node-catalog-svc": "hl-danger",
+            "node-catalog-repos": "hl-danger",
+            "node-db-catalog": "hl-danger"
+          },
+          edges: {
+            "edge-catsvc-to-repos": "active-danger",
+            "edge-repos-to-db": "active-danger",
+            "edge-svc-to-runrepo": "active-warning",
+            "edge-runrepo-to-db": "active-warning"
+          },
+          badges: [
+            { id: "badge-4", kind: "danger" },
+            { id: "badge-5", kind: "danger" }
+          ]
+        },
+        steps: [
+          {
+            label: "All Steps",
+            detail: "A mid-batch error in <code>CatalogIngestionService</code> triggers Spring's <code>@Transactional</code> rollback on all <code>catalog.*</code> writes, then bubbles out to <code>ScoreboardIngestionService</code>'s <code>catch</code> block which commits <code>status = 'error'</code> to <code>ingest.ingest_runs</code>.",
+            useFull: true
+          },
+          {
+            label: "1. Catalog Rolls Back",
+            detail: "If <code>fixtureRepository.upsert()</code> throws after teams/venues were inserted, Spring's proxy around <code>CatalogIngestionService.syncScoreboard</code> rolls back the entire <code>catalog.*</code> transaction — zero partial rows left behind.",
+            nodes: { "node-catalog-svc": "hl-danger", "node-catalog-repos": "hl-danger", "node-db-catalog": "hl-danger" },
+            edges: { "edge-catsvc-to-repos": "active-danger", "edge-repos-to-db": "active-danger" },
+            badges: [{ id: "badge-4", kind: "danger" }]
+          },
+          {
+            label: "2. Audit Error Survives",
+            detail: "Because <code>ScoreboardIngestionService</code> is NOT <code>@Transactional</code>, its <code>catch (RuntimeException e)</code> updates <code>ingest.ingest_runs</code> to <code>status = 'error'</code> (truncated to 500 chars) in an independent commit, then rethrows.",
+            nodes: { "node-ingest-svc": "hl-warning", "node-ingest-repo": "hl-warning", "node-db-ingest": "hl-warning" },
+            edges: { "edge-svc-to-runrepo": "active-warning", "edge-runrepo-to-db": "active-warning" },
+            badges: [{ id: "badge-5", kind: "danger" }]
+          }
+        ]
+      }
+    };
+
+    const flowButtons = document.querySelectorAll(".flow-btn");
+    const inspectorTitle = document.getElementById("inspector-title");
+    const inspectorDesc = document.getElementById("inspector-desc");
+    const overviewCardsEl = document.getElementById("overview-cards");
+    const stepPillsEl = document.getElementById("step-pills");
+    const stepDetailEl = document.getElementById("step-detail");
+
+    let currentFlow = "overview";
+    let currentStepIdx = 0;
+
+    function clearVisuals() {
+      ALL_NODES.forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("dimmed", "hl-primary", "hl-success", "hl-warning", "hl-danger");
+      });
+      ALL_EDGES.forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("dimmed", "active-flow", "active-success", "active-warning", "active-danger");
+        el.setAttribute("marker-end", "url(#arrow-muted)");
+      });
+      ALL_BADGES.forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove("visible");
+        const circle = el.querySelector("circle");
+        circle.classList.remove("danger", "success");
+      });
+    }
+
+    function applyHighlight(spec) {
+      clearVisuals();
+      const activeNodes = spec.nodes || {};
+      const activeEdges = spec.edges || {};
+      const activeBadges = spec.badges || [];
+
+      ALL_NODES.forEach((id) => {
+        const el = document.getElementById(id);
+        if (activeNodes[id]) {
+          el.classList.add(activeNodes[id]);
+        } else {
+          el.classList.add("dimmed");
+        }
+      });
+
+      ALL_EDGES.forEach((id) => {
+        const el = document.getElementById(id);
+        const cls = activeEdges[id];
+        if (cls) {
+          el.classList.add(cls);
+          if (cls === "active-flow") el.setAttribute("marker-end", "url(#arrow-primary)");
+          if (cls === "active-success") el.setAttribute("marker-end", "url(#arrow-success)");
+          if (cls === "active-warning") el.setAttribute("marker-end", "url(#arrow-warning)");
+          if (cls === "active-danger") el.setAttribute("marker-end", "url(#arrow-danger)");
+        } else {
+          el.classList.add("dimmed");
+        }
+      });
+
+      activeBadges.forEach(({ id, kind }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add("visible");
+        if (kind) el.querySelector("circle").classList.add(kind);
+      });
+    }
+
+    function renderFlow(flowKey, stepIdx = 0) {
+      currentFlow = flowKey;
+      currentStepIdx = stepIdx;
+      const flow = FLOWS[flowKey];
+
+      flowButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.flow === flowKey);
+      });
+
+      inspectorTitle.textContent = flow.title;
+      inspectorDesc.textContent = flow.desc;
+
+      if (!flow.steps || flow.steps.length === 0) {
+        clearVisuals();
+        overviewCardsEl.style.display = "grid";
+        stepPillsEl.style.display = "none";
+        stepDetailEl.style.display = "none";
+        return;
+      }
+
+      overviewCardsEl.style.display = "none";
+      stepPillsEl.style.display = "flex";
+      stepPillsEl.innerHTML = "";
+      flow.steps.forEach((step, idx) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "step-pill" + (idx === stepIdx ? " active" : "") + (flow.danger ? " danger" : "");
+        pill.textContent = step.label;
+        pill.addEventListener("click", () => renderFlow(flowKey, idx));
+        stepPillsEl.appendChild(pill);
+      });
+
+      const activeStep = flow.steps[stepIdx];
+      stepDetailEl.style.display = "block";
+      stepDetailEl.className = "step-detail" + (flow.danger ? " danger" : "");
+      stepDetailEl.innerHTML = activeStep.detail;
+
+      applyHighlight(activeStep.useFull ? flow.full : activeStep);
+    }
+
+    flowButtons.forEach((btn) => {
+      btn.addEventListener("click", () => renderFlow(btn.dataset.flow, 0));
+    });
+
+    renderFlow("overview", 0);
+  </script>
+</body>
+</html>
