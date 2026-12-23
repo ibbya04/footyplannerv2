@@ -70,8 +70,16 @@ val verifyAdrImmutability =
         commandLine("bash", "scripts/check-adr-immutability.sh")
     }
 
+val verifyFlywayImmutability =
+    tasks.register<Exec>("verifyFlywayImmutability") {
+        description = "Verifies that committed Flyway V*.sql migrations have not been modified, renamed, or deleted."
+        group = "verification"
+        workingDir = rootProject.projectDir.parentFile
+        commandLine("bash", "scripts/check-flyway-immutability.sh")
+    }
+
 tasks.named("check") {
-    dependsOn(integrationTest, verifyAdrImmutability)
+    dependsOn(integrationTest, verifyAdrImmutability, verifyFlywayImmutability)
 }
 
 spotless {
