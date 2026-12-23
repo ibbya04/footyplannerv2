@@ -1,6 +1,6 @@
 # FootyPlanner v2 — Phased Roadmap
 
-Each phase is broken into small vertical chunks (~1–3 sessions each) following the **6-Step Chunk Loop** in [PLAN.md](PLAN.md). Infrastructure is only added when a phase gives it a concrete job to do. Estimated dates and just-in-time study topics are tracked in [TIMELINE.md](TIMELINE.md).
+Each **Phase** is broken into **Chunks** (`1a`, `1b`, `1c`), which break into PR-sized **Slices** (`1b.1`, `1b.2`, `1b.3`) run through the **6-Step Loop** in [PLAN.md](PLAN.md), and concrete **Tasks** inside each slice. Infrastructure is only added when a phase gives it a concrete job to do. Estimated dates and just-in-time study topics are tracked in [TIMELINE.md](TIMELINE.md).
 
 ---
 
@@ -21,10 +21,10 @@ Each phase is broken into small vertical chunks (~1–3 sessions each) following
 
 - [x] **1a. Core database schema & PostGIS model:** Decide persistence library (ADR 0006); Flyway migrations for `competitions`, `teams`, `venues`, `venue_overrides`, `fixtures`, `fixture_changes`, plus spatial geography columns and `GiST` indexes.
 - [ ] **1b. Ingestion pipeline & WireMock test harness:**
-  - [x] Port ESPN & Photon HTTP clients (`RestClient`) + offline WireMock tests (including 403/429/503, timeouts, and malformed JSON).
-  - [ ] Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
-  - [ ] Crest copying to MinIO/S3 (add MinIO to `docker-compose.yml`).
-  - [ ] End-to-end offline integration tests with Testcontainers + WireMock.
+  - [x] **1b.1** Port ESPN & Photon HTTP clients (`RestClient`) + offline WireMock tests (including 403/429/503, timeouts, and malformed JSON).
+  - [ ] **1b.2** Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
+  - [ ] **1b.3** Crest copying to MinIO/S3 (add MinIO to `docker-compose.yml`).
+  - [ ] **1b.4** End-to-end offline integration tests with Testcontainers + WireMock.
 - [ ] **1c. Upstream resilience & scheduling:** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) and a clean scheduler/queue mechanism for sweeps and live refreshes.
 - [ ] **1d. Catalog & Geospatial REST API:** Build `/api/v1/fixtures`, `/api/v1/competitions`, `/api/v1/status` with PostGIS radius & viewport queries, server-side pagination/filtering, RFC 7807 `ProblemDetail` errors, and OpenAPI docs.
 - [ ] **1e. Frontend integration:** Point the existing React app (`frontend/`) at the Spring Boot API using OpenAPI-generated TypeScript types.

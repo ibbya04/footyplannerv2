@@ -10,6 +10,7 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0004](0004-postgresql-with-postgis.md)                    | Use PostgreSQL with PostGIS as primary DB      | Accepted | Expensive     |
 | [0005](0005-pragmatic-clean-module-architecture.md)        | Pragmatic Clean architecture inside modules    | Accepted | Moderate      |
 | [0006](0006-spring-jdbc-client-for-persistence.md)         | Use Spring JdbcClient (plain JDBC) persistence | Accepted | Moderate      |
+| [0007](0007-cross-module-sync-boundary-and-ingestion-transactions.md) | Cross-module sync via ports, `api` facades, and module-owned transactions | Accepted | Easy          |
 
 ## Template
 

@@ -8,4 +8,6 @@ public interface CompetitionRepository {
     List<Competition> findAllActive();
 
     Optional<Competition> findBySlug(String slug);
+
+    void updateEspnLogoUrl(String slug, String espnLogoUrl);
 }

@@ -15,6 +15,10 @@ A European football travel planner rebuilt from the ground up as a hands-on lear
 - `reference-data/`: Salvaged v1 ESPN JSON fixtures and venue override SQL used as input for Phase 1.
 - `docs/`: `PLAN.md` and `adr/`.
 
+## Terminology
+
+Work hierarchy: **Phase** (`Phase 1`) → **Chunk** (`1b`) → **Slice** (`1b.2`, one PR-sized vertical unit) → **Task** (concrete deliverable inside a slice). **Steps 1–6** refer exclusively to the 6-Step Loop below.
+
 ## Collaboration Guardrails
 
 Follow the **6-Step Chunk Loop** in `docs/PLAN.md`:

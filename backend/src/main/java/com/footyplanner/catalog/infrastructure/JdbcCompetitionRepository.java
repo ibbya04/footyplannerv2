@@ -42,6 +42,21 @@ class JdbcCompetitionRepository implements CompetitionRepository {
                 .optional();
     }
 
+    @Override
+    public void updateEspnLogoUrl(String slug, String espnLogoUrl) {
+        jdbcClient
+                .sql(
+                        """
+                        UPDATE catalog.competitions
+                        SET espn_logo_url = :espnLogoUrl
+                        WHERE slug = :slug
+                          AND espn_logo_url IS DISTINCT FROM :espnLogoUrl
+                        """)
+                .param("slug", slug)
+                .param("espnLogoUrl", espnLogoUrl)
+                .update();
+    }
+
     private static Competition mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new Competition(
                 rs.getString("slug"),
