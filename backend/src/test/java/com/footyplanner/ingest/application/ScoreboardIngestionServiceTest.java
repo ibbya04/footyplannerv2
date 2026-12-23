@@ -7,13 +7,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.footyplanner.ingest.domain.CatalogSyncPort;
 import com.footyplanner.ingest.domain.CatalogSyncResult;
 import com.footyplanner.ingest.domain.FetchedScoreboard;
 import com.footyplanner.ingest.domain.IngestRun;
 import com.footyplanner.ingest.domain.IngestRunRepository;
 import com.footyplanner.ingest.domain.IngestRunStatus;
 import com.footyplanner.ingest.domain.IngestRunType;
+import com.footyplanner.ingest.domain.ScoreboardCatalogPort;
 import com.footyplanner.ingest.domain.ScoreboardClient;
 import com.footyplanner.ingest.domain.UpstreamClientException;
 import java.time.Instant;
@@ -37,7 +37,7 @@ class ScoreboardIngestionServiceTest {
     private ScoreboardClient scoreboardClient;
 
     @Mock
-    private CatalogSyncPort catalogSyncPort;
+    private ScoreboardCatalogPort catalogSyncPort;
 
     @Mock
     private IngestRunRepository ingestRunRepository;

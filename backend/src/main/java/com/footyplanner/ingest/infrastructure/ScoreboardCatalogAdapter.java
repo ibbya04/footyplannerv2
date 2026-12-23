@@ -7,23 +7,23 @@ import com.footyplanner.catalog.api.SyncScoreboardCommand.StatusStateDto;
 import com.footyplanner.catalog.api.SyncScoreboardCommand.TeamDto;
 import com.footyplanner.catalog.api.SyncScoreboardCommand.VenueDto;
 import com.footyplanner.catalog.api.SyncScoreboardResult;
-import com.footyplanner.ingest.domain.CatalogSyncPort;
 import com.footyplanner.ingest.domain.CatalogSyncResult;
 import com.footyplanner.ingest.domain.FetchedScoreboard;
+import com.footyplanner.ingest.domain.ScoreboardCatalogPort;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /**
- * In-process outbound adapter bridging {@code ingest.domain.CatalogSyncPort} to
+ * Outbound adapter bridging {@code ingest.domain.ScoreboardCatalogPort} to
  * {@code catalog.api.CatalogIngestionApi} within the modular monolith.
  */
 @Component
-class InProcessCatalogSyncAdapter implements CatalogSyncPort {
+class ScoreboardCatalogAdapter implements ScoreboardCatalogPort {
 
     private final CatalogIngestionApi catalogIngestionApi;
 
-    InProcessCatalogSyncAdapter(CatalogIngestionApi catalogIngestionApi) {
+    ScoreboardCatalogAdapter(CatalogIngestionApi catalogIngestionApi) {
         this.catalogIngestionApi = catalogIngestionApi;
     }
 
@@ -37,7 +37,7 @@ class InProcessCatalogSyncAdapter implements CatalogSyncPort {
 
     private static SyncScoreboardCommand toCommand(FetchedScoreboard scoreboard) {
         List<FixtureDto> fixtures = scoreboard.fixtures().stream()
-                .map(InProcessCatalogSyncAdapter::toFixtureDto)
+                .map(ScoreboardCatalogAdapter::toFixtureDto)
                 .toList();
         return new SyncScoreboardCommand(scoreboard.competitionSlug(), scoreboard.competitionCrestUrl(), fixtures);
     }

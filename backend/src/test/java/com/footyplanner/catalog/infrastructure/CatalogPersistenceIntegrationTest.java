@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.footyplanner.PostgresTestcontainersConfig;
+import com.footyplanner.catalog.api.CatalogEnrichmentApi;
+import com.footyplanner.catalog.api.CrestTargetTypeDto;
+import com.footyplanner.catalog.api.PendingCrestDto;
 import com.footyplanner.catalog.domain.BoundingBox;
 import com.footyplanner.catalog.domain.Competition;
 import com.footyplanner.catalog.domain.CompetitionRepository;
@@ -58,6 +61,9 @@ class CatalogPersistenceIntegrationTest {
     @Autowired
     private JdbcClient jdbcClient;
 
+    @Autowired
+    private CatalogEnrichmentApi catalogEnrichmentApi;
+
     @Test
     void seedsCompetitionsAndVenueOverridesButLeavesVenuesEmpty() {
         List<Competition> competitions = competitionRepository.findAllActive();
@@ -68,6 +74,7 @@ class CatalogPersistenceIntegrationTest {
         Competition premierLeague = competitionRepository.findBySlug("eng.1").orElseThrow();
         assertThat(premierLeague.name()).isEqualTo("Premier League");
         assertThat(premierLeague.tbcTv()).isTrue();
+        assertThat(premierLeague.crestAttempts()).isZero();
 
         List<VenueOverride> overrides = venueOverrideRepository.findAll();
         assertThat(overrides).hasSize(54);
@@ -342,5 +349,152 @@ class CatalogPersistenceIntegrationTest {
 
         assertThatThrownBy(() -> fixtureRepository.upsert(badFixture))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void findPendingGeocodeOrdersByAttemptsAndExcludesGeocodedOrExhausted() {
+        venueRepository.upsert(new Venue(
+                "already geocoded|london|england",
+                "Already Geocoded",
+                "London",
+                "England",
+                51.55,
+                -0.11,
+                VenuePrecision.STADIUM,
+                VenueSource.PHOTON,
+                1,
+                Instant.now(),
+                null));
+        venueRepository.upsert(new Venue(
+                "exhausted ground|london|england",
+                "Exhausted Ground",
+                "London",
+                "England",
+                null,
+                null,
+                null,
+                null,
+                3,
+                Instant.now(),
+                null));
+        venueRepository.upsert(new Venue(
+                "retried once|london|england",
+                "Retried Once",
+                "London",
+                "England",
+                null,
+                null,
+                null,
+                null,
+                1,
+                Instant.now(),
+                null));
+        venueRepository.upsert(new Venue(
+                "brand new|london|england", "Brand New", "London", "England", null, null, null, null, 0, null, null));
+
+        assertThat(venueRepository.findPendingGeocode(10, 3))
+                .extracting(Venue::venueKey)
+                .containsExactly("brand new|london|england", "retried once|london|england");
+
+        assertThat(venueRepository.findPendingGeocode(1, 3))
+                .extracting(Venue::venueKey)
+                .containsExactly("brand new|london|england");
+    }
+
+    @Test
+    void recordGeocodeSuccessPopulatesPostgisLocationAndNeverOverwritesOverride() {
+        // Ungeocoded venue gets Photon coords and becomes searchable via PostGIS ST_DWithin
+        String emiratesKey = "emirates stadium|london|england";
+        venueRepository.upsert(
+                new Venue(emiratesKey, "Emirates Stadium", "London", "England", null, null, null, null, 0, null, null));
+
+        Instant geocodedAt = Instant.parse("2026-11-01T12:00:00Z");
+        boolean updated = venueRepository.recordGeocodeSuccess(
+                emiratesKey, 51.55504, -0.1084, VenuePrecision.STADIUM, geocodedAt);
+
+        assertThat(updated).isTrue();
+        Venue saved = venueRepository.findByVenueKey(emiratesKey).orElseThrow();
+        assertThat(saved.lat()).isEqualTo(51.55504);
+        assertThat(saved.lng()).isEqualTo(-0.1084);
+        assertThat(saved.precision()).isEqualTo(VenuePrecision.STADIUM);
+        assertThat(saved.source()).isEqualTo(VenueSource.PHOTON);
+        assertThat(saved.geocodeAttempts()).isEqualTo(1);
+        assertThat(saved.lastGeocodedAt()).isEqualTo(geocodedAt);
+        assertThat(venueRepository.findWithinRadius(51.55504, -0.1084, 5_000))
+                .extracting(Venue::venueKey)
+                .contains(emiratesKey);
+
+        // Overridden venue (seeded in V3) must never be overwritten by Photon
+        String villarrealKey = "estadio de la cerámica|villarreal|spain";
+        venueRepository.upsert(new Venue(
+                villarrealKey, "Estadio de la Cerámica", "Villarreal", "Spain", null, null, null, null, 0, null, null));
+
+        boolean overrideUpdated =
+                venueRepository.recordGeocodeSuccess(villarrealKey, 10.0, 20.0, VenuePrecision.CITY, geocodedAt);
+
+        assertThat(overrideUpdated).isFalse();
+        Venue overridden = venueRepository.findByVenueKey(villarrealKey).orElseThrow();
+        assertThat(overridden.lat()).isEqualTo(39.94417);
+        assertThat(overridden.lng()).isEqualTo(-0.10361);
+        assertThat(overridden.source()).isEqualTo(VenueSource.OVERRIDE);
+    }
+
+    @Test
+    void recordGeocodeMissIncrementsAttemptsWithoutSettingCoordinates() {
+        String key = "unknown park|nowhere|england";
+        venueRepository.upsert(
+                new Venue(key, "Unknown Park", "Nowhere", "England", null, null, null, null, 0, null, null));
+
+        Instant attemptedAt = Instant.parse("2026-11-01T13:00:00Z");
+        venueRepository.recordGeocodeMiss(key, attemptedAt);
+
+        Venue updated = venueRepository.findByVenueKey(key).orElseThrow();
+        assertThat(updated.hasCoordinates()).isFalse();
+        assertThat(updated.geocodeAttempts()).isEqualTo(1);
+        assertThat(updated.lastGeocodedAt()).isEqualTo(attemptedAt);
+    }
+
+    @Test
+    void pendingCrestsPrioritizeCompetitionsBeforeTeamsAndTrackSuccessAndMiss() {
+        competitionRepository.updateEspnLogoUrl("eng.1", "https://espn.test/eng1.png");
+        competitionRepository.updateEspnLogoUrl("esp.1", "https://espn.test/esp1.png");
+
+        teamRepository.upsert(new Team("359", "Arsenal", "Arsenal", "ARS", "https://espn.test/359.png", null, 0, null));
+        teamRepository.upsert(
+                new Team("364", "Liverpool", "Liverpool", "LIV", "https://espn.test/364.png", null, 1, null));
+        teamRepository.upsert(
+                new Team("382", "Man City", "Man City", "MCI", "https://espn.test/382.png", "teams/382.png", 1, null));
+        teamRepository.upsert(
+                new Team("399", "Exhausted FC", "Exhausted", "EXH", "https://espn.test/399.png", null, 3, null));
+        teamRepository.upsert(new Team("400", "No Logo FC", "No Logo", "NLF", null, null, 0, null));
+
+        // Limit 3: takes both pending competitions first, then 1 team (lowest attempts first: Arsenal before Liverpool)
+        List<PendingCrestDto> batch = catalogEnrichmentApi.findPendingCrests(3, 3);
+        assertThat(batch)
+                .containsExactly(
+                        new PendingCrestDto(CrestTargetTypeDto.COMPETITION, "eng.1", "https://espn.test/eng1.png"),
+                        new PendingCrestDto(CrestTargetTypeDto.COMPETITION, "esp.1", "https://espn.test/esp1.png"),
+                        new PendingCrestDto(CrestTargetTypeDto.TEAM, "359", "https://espn.test/359.png"));
+
+        catalogEnrichmentApi.recordCrestSuccess(CrestTargetTypeDto.COMPETITION, "eng.1", "competitions/eng.1.png");
+        catalogEnrichmentApi.recordCrestMiss(CrestTargetTypeDto.COMPETITION, "esp.1");
+        catalogEnrichmentApi.recordCrestSuccess(CrestTargetTypeDto.TEAM, "359", "teams/359.png");
+        catalogEnrichmentApi.recordCrestMiss(CrestTargetTypeDto.TEAM, "364");
+
+        Competition eng1 = competitionRepository.findBySlug("eng.1").orElseThrow();
+        assertThat(eng1.crestKey()).isEqualTo("competitions/eng.1.png");
+        assertThat(eng1.crestAttempts()).isEqualTo(1);
+
+        Competition esp1 = competitionRepository.findBySlug("esp.1").orElseThrow();
+        assertThat(esp1.crestKey()).isNull();
+        assertThat(esp1.crestAttempts()).isEqualTo(1);
+
+        Team arsenal = teamRepository.findByEspnId("359").orElseThrow();
+        assertThat(arsenal.crestKey()).isEqualTo("teams/359.png");
+        assertThat(arsenal.crestAttempts()).isEqualTo(1);
+
+        Team liverpool = teamRepository.findByEspnId("364").orElseThrow();
+        assertThat(liverpool.crestKey()).isNull();
+        assertThat(liverpool.crestAttempts()).isEqualTo(2);
     }
 }

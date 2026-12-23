@@ -8,6 +8,7 @@ import java.sql.Types;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -66,6 +67,57 @@ class JdbcTeamRepository implements TeamRepository {
                 .param("espnId", espnId)
                 .query(JdbcTeamRepository::mapRow)
                 .optional();
+    }
+
+    @Override
+    public List<Team> findPendingCrest(int limit, int maxAttempts) {
+        return jdbcClient
+                .sql(
+                        """
+                        SELECT espn_id, name, short_name, abbreviation,
+                               espn_logo_url, crest_key, crest_attempts, updated_at
+                        FROM catalog.teams
+                        WHERE espn_logo_url IS NOT NULL
+                          AND crest_key IS NULL
+                          AND crest_attempts < :maxAttempts
+                        ORDER BY crest_attempts ASC, updated_at ASC, espn_id ASC
+                        LIMIT :limit
+                        """)
+                .param("maxAttempts", maxAttempts)
+                .param("limit", limit)
+                .query(JdbcTeamRepository::mapRow)
+                .list();
+    }
+
+    @Override
+    public void recordCrestSuccess(String espnId, String crestKey) {
+        jdbcClient
+                .sql(
+                        """
+                        UPDATE catalog.teams
+                        SET crest_key      = :crestKey,
+                            crest_attempts = crest_attempts + 1,
+                            updated_at     = now()
+                        WHERE espn_id = :espnId
+                        """)
+                .param("espnId", espnId)
+                .param("crestKey", crestKey)
+                .update();
+    }
+
+    @Override
+    public void recordCrestMiss(String espnId) {
+        jdbcClient
+                .sql(
+                        """
+                        UPDATE catalog.teams
+                        SET crest_attempts = crest_attempts + 1,
+                            updated_at     = now()
+                        WHERE espn_id = :espnId
+                          AND crest_key IS NULL
+                        """)
+                .param("espnId", espnId)
+                .update();
     }
 
     private static Team mapRow(ResultSet rs, int rowNum) throws SQLException {

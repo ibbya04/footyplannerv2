@@ -25,3 +25,12 @@ ingest:
   connect-timeout: 5s
   read-timeout: 10s
   user-agent: FootyPlanner/2.0
+  crests:
+    storage:
+      endpoint: ${S3_ENDPOINT:http://localhost:9000}
+      region: ${S3_REGION:us-east-1}
+      bucket: ${S3_BUCKET:footyplanner-crests}
+      access-key: ${S3_ACCESS_KEY:minioadmin}
+      secret-key: ${S3_SECRET_KEY:minioadmin}
+      path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+      cache-control: "public, max-age=604800"

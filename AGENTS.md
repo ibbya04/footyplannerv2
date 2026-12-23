@@ -28,3 +28,7 @@ Follow the **6-Step Chunk Loop** in `docs/PLAN.md`:
 4. User specifies the test matrix & failure modes before code is written (optional hands-on coding slice only when desired).
 5. AI implements production code & tests strictly to the user's spec and test matrix without unapproved abstractions or silent dependencies.
 6. Active diff review against spec, test matrix & ADR with "What breaks if..." failure scenarios.
+
+### ADR Immutability
+- **Never edit an `Accepted` ADR's body.** Once an ADR in `docs/adr/` is `Accepted`, treat it as immutable history.
+- To change or refine a past decision, create a **new** numbered ADR. The only permitted edit to an `Accepted` ADR is updating its `Status` line (e.g., `Superseded by NNNN`) or fixing broken links/typos. Only `Proposed` ADRs may be freely edited.

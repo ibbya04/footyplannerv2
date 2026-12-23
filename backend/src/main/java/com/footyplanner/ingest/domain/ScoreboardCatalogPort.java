@@ -5,7 +5,7 @@ package com.footyplanner.ingest.domain;
  * into {@code catalog} without coupling to how {@code catalog} is reached (in-process
  * facade today, HTTP or message broker in Phase 4/5).
  */
-public interface CatalogSyncPort {
+public interface ScoreboardCatalogPort {
 
     CatalogSyncResult syncScoreboard(FetchedScoreboard scoreboard);
 }

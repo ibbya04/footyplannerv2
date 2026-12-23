@@ -11,6 +11,9 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0005](0005-pragmatic-clean-module-architecture.md)        | Pragmatic Clean architecture inside modules    | Accepted | Moderate      |
 | [0006](0006-spring-jdbc-client-for-persistence.md)         | Use Spring JdbcClient (plain JDBC) persistence | Accepted | Moderate      |
 | [0007](0007-cross-module-sync-boundary-and-ingestion-transactions.md) | Cross-module sync via ports, `api` facades, and module-owned transactions | Accepted | Easy          |
+| [0008](0008-decoupled-enrichment-jobs.md)                  | Decoupled enrichment jobs for venue geocoding and crest syncing | Accepted | Easy          |
+| [0009](0009-s3-compatible-crest-storage-with-aws-sdk-v2.md) | S3-compatible crest storage with MinIO and AWS SDK for Java v2 | Accepted | Moderate      |
+| [0010](0010-cross-module-port-and-adapter-naming-convention.md) | Consistent naming convention for cross-module ports and adapters | Accepted | Easy          |
 
 ## Template
 

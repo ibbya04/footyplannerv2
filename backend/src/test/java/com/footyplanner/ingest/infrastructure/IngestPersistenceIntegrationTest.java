@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 @Tag("integration")
@@ -34,6 +35,9 @@ class IngestPersistenceIntegrationTest {
 
     @Autowired
     private IngestRunRepository runRepository;
+
+    @Autowired
+    private JdbcClient jdbcClient;
 
     // --- IngestQueueRepository ---
 
@@ -136,5 +140,19 @@ class IngestPersistenceIntegrationTest {
 
         // TODO: assert findRecent(10) returns newest-first order
         assertThat(runRepository.findRecent(10)).extracting(IngestRun::id).containsExactly(second.id(), first.id());
+    }
+
+    @Test
+    void v4AllowsGeocodeAndCrestSyncRunTypesAndRejectsUnknownRunTypes() {
+        IngestRun geocode = runRepository.start(IngestRunType.GEOCODE, "batch:10,maxAttempts:3");
+        IngestRun crestSync = runRepository.start(IngestRunType.CREST_SYNC, "batch:25,maxAttempts:3");
+
+        assertThat(geocode.runType()).isEqualTo(IngestRunType.GEOCODE);
+        assertThat(crestSync.runType()).isEqualTo(IngestRunType.CREST_SYNC);
+
+        assertThatThrownBy(() -> jdbcClient
+                        .sql("INSERT INTO ingest.ingest_runs (run_type, status) VALUES ('invalid_type', 'running')")
+                        .update())
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

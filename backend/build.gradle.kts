@@ -25,12 +25,20 @@ dependencies {
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
 
+    implementation(platform("software.amazon.awssdk:bom:2.31.26"))
+    implementation("software.amazon.awssdk:s3") {
+        exclude(group = "software.amazon.awssdk", module = "apache-client")
+        exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+    }
+    implementation("software.amazon.awssdk:url-connection-client")
+
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.testcontainers:minio")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.4.0")
     testImplementation("org.wiremock:wiremock-standalone:3.12.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -54,8 +62,16 @@ val integrationTest =
         shouldRunAfter(tasks.named("test"))
     }
 
+val verifyAdrImmutability =
+    tasks.register<Exec>("verifyAdrImmutability") {
+        description = "Verifies that Accepted ADRs in docs/adr/ have not been modified or deleted."
+        group = "verification"
+        workingDir = rootProject.projectDir.parentFile
+        commandLine("bash", "scripts/check-adr-immutability.sh")
+    }
+
 tasks.named("check") {
-    dependsOn(integrationTest)
+    dependsOn(integrationTest, verifyAdrImmutability)
 }
 
 spotless {

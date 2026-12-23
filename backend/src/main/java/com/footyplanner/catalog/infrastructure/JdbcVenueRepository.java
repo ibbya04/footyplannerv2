@@ -100,6 +100,67 @@ class JdbcVenueRepository implements VenueRepository {
     }
 
     @Override
+    public List<Venue> findPendingGeocode(int limit, int maxAttempts) {
+        return jdbcClient
+                .sql(
+                        SELECT_COLUMNS
+                                + """
+                                WHERE lat IS NULL
+                                  AND geocode_attempts < :maxAttempts
+                                ORDER BY geocode_attempts ASC, updated_at ASC, venue_key ASC
+                                LIMIT :limit
+                                """)
+                .param("maxAttempts", maxAttempts)
+                .param("limit", limit)
+                .query(JdbcVenueRepository::mapRow)
+                .list();
+    }
+
+    @Override
+    public boolean recordGeocodeSuccess(
+            String venueKey, double lat, double lng, VenuePrecision precision, Instant geocodedAt) {
+        int updated = jdbcClient
+                .sql(
+                        """
+                        UPDATE catalog.venues
+                        SET lat              = :lat,
+                            lng              = :lng,
+                            precision        = :precision,
+                            source           = 'photon',
+                            geocode_attempts = geocode_attempts + 1,
+                            last_geocoded_at = :geocodedAt,
+                            updated_at       = now()
+                        WHERE venue_key = :venueKey
+                          AND (source IS NULL OR source <> 'override')
+                        """)
+                .param("venueKey", venueKey)
+                .param("lat", lat)
+                .param("lng", lng)
+                .param("precision", precision.dbValue())
+                .param("geocodedAt", toOffsetDateTime(geocodedAt), Types.TIMESTAMP_WITH_TIMEZONE)
+                .update();
+        return updated > 0;
+    }
+
+    @Override
+    public void recordGeocodeMiss(String venueKey, Instant attemptedAt) {
+        jdbcClient
+                .sql(
+                        """
+                        UPDATE catalog.venues
+                        SET geocode_attempts = geocode_attempts + 1,
+                            last_geocoded_at = :attemptedAt,
+                            updated_at       = now()
+                        WHERE venue_key = :venueKey
+                          AND lat IS NULL
+                          AND (source IS NULL OR source <> 'override')
+                        """)
+                .param("venueKey", venueKey)
+                .param("attemptedAt", toOffsetDateTime(attemptedAt), Types.TIMESTAMP_WITH_TIMEZONE)
+                .update();
+    }
+
+    @Override
     public List<Venue> findWithinRadius(double lat, double lng, double radiusMeters) {
         return jdbcClient
                 .sql(

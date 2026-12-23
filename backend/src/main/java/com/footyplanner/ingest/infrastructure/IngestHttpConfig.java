@@ -28,6 +28,13 @@ class IngestHttpConfig {
                 .build();
     }
 
+    @Bean
+    RestClient crestRestClient(RestClient.Builder builder, IngestHttpProperties properties) {
+        return builder.defaultHeader(HttpHeaders.USER_AGENT, properties.userAgent())
+                .requestFactory(buildRequestFactory(properties))
+                .build();
+    }
+
     private static JdkClientHttpRequestFactory buildRequestFactory(IngestHttpProperties properties) {
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(properties.connectTimeout())

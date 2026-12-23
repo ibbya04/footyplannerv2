@@ -12,4 +12,5 @@ public record Competition(
         boolean tbcTv,
         boolean active,
         String espnLogoUrl,
-        String crestKey) {}
+        String crestKey,
+        int crestAttempts) {}

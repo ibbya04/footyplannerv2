@@ -1,12 +1,12 @@
 package com.footyplanner.ingest.application;
 
-import com.footyplanner.ingest.domain.CatalogSyncPort;
 import com.footyplanner.ingest.domain.CatalogSyncResult;
 import com.footyplanner.ingest.domain.FetchedScoreboard;
 import com.footyplanner.ingest.domain.IngestRun;
 import com.footyplanner.ingest.domain.IngestRunRepository;
 import com.footyplanner.ingest.domain.IngestRunStatus;
 import com.footyplanner.ingest.domain.IngestRunType;
+import com.footyplanner.ingest.domain.ScoreboardCatalogPort;
 import com.footyplanner.ingest.domain.ScoreboardClient;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -26,15 +26,15 @@ public class ScoreboardIngestionService {
     private static final int MAX_ERROR_LENGTH = 500;
 
     private final ScoreboardClient scoreboardClient;
-    private final CatalogSyncPort catalogSyncPort;
+    private final ScoreboardCatalogPort scoreboardCatalogPort;
     private final IngestRunRepository ingestRunRepository;
 
     public ScoreboardIngestionService(
             ScoreboardClient scoreboardClient,
-            CatalogSyncPort catalogSyncPort,
+            ScoreboardCatalogPort scoreboardCatalogPort,
             IngestRunRepository ingestRunRepository) {
         this.scoreboardClient = scoreboardClient;
-        this.catalogSyncPort = catalogSyncPort;
+        this.scoreboardCatalogPort = scoreboardCatalogPort;
         this.ingestRunRepository = ingestRunRepository;
     }
 
@@ -55,7 +55,7 @@ public class ScoreboardIngestionService {
 
         try {
             FetchedScoreboard scoreboard = scoreboardClient.fetchScoreboard(competitionSlug, from, to);
-            CatalogSyncResult result = catalogSyncPort.syncScoreboard(scoreboard);
+            CatalogSyncResult result = scoreboardCatalogPort.syncScoreboard(scoreboard);
             ingestRunRepository.finish(
                     run.id(), IngestRunStatus.OK, result.fixturesUpserted(), result.changesDetected(), 0, 0, null);
             return result;

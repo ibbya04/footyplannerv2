@@ -10,4 +10,10 @@ public interface CompetitionRepository {
     Optional<Competition> findBySlug(String slug);
 
     void updateEspnLogoUrl(String slug, String espnLogoUrl);
+
+    List<Competition> findPendingCrest(int limit, int maxAttempts);
+
+    void recordCrestSuccess(String slug, String crestKey);
+
+    void recordCrestMiss(String slug);
 }
