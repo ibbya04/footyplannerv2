@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FootyPlanner v2 — Project Progress Tree</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      color: var(--foreground, #111827);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      /* Standalone browser fallbacks (light canvas). Inside T3 Code, :root theme vars take precedence. */
+      --fb-fg: #111827;
+      --fb-muted: #4b5563;
+      --fb-card: #f8fafc;
+      --fb-secondary: #f1f5f9;
+      --fb-border: #cbd5e1;
+      --fb-accent: #e2e8f0;
+      --fb-primary: #2563eb;
+      --fb-success: #16a34a;
+      --fb-warning: #d97706;
+
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--foreground, var(--fb-fg));
+    }
+
+    @media (min-width: 820px) {
+      .app {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+    }
+
+    /* Top summary & controls bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card, var(--fb-card));
+      border: 1px solid var(--border, var(--fb-border));
+      border-radius: var(--radius, 10px);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--foreground, var(--fb-fg));
+    }
+
+    .stat-muted {
+      color: var(--muted-foreground, var(--fb-muted));
+      font-weight: 400;
+    }
+
+    .overall-bar {
+      width: 84px;
+      height: 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 14%, transparent);
+      overflow: hidden;
+    }
+
+    .overall-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--success, var(--fb-success));
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border, var(--fb-border));
+      background: var(--secondary, var(--fb-secondary));
+      color: var(--foreground, var(--fb-fg));
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: calc(var(--radius, 10px) * 0.65);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent, var(--fb-accent));
+      border-color: var(--ring, var(--primary, var(--fb-primary)));
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--ring, var(--primary, var(--fb-primary)));
+      outline-offset: 1px;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--muted-foreground, var(--fb-muted));
+      padding: 0 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Status dots */
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .dot.done {
+      background: var(--success, var(--fb-success));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--success, var(--fb-success)) 22%, transparent);
+    }
+
+    .dot.next {
+      background: var(--warning, var(--fb-warning));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning, var(--fb-warning)) 25%, transparent);
+    }
+
+    .dot.todo {
+      background: transparent;
+      border: 1.75px solid var(--muted-foreground, var(--fb-muted));
+    }
+
+    /* Tree structure */
+    .tree-root {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 0;
+      padding: 6px 0 2px 22px;
+      position: relative;
+    }
+
+    .tree-children.collapsed {
+      display: none;
+    }
+
+    .tree-item {
+      position: relative;
+      margin-bottom: 6px;
+    }
+
+    .tree-item:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Vertical & elbow tree connectors */
+    .tree-children > .tree-item::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: -6px;
+      bottom: -6px;
+      width: 1.5px;
+      background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 22%, transparent);
+    }
+
+    .tree-children > .tree-item:last-child::before {
+      bottom: auto;
+      height: 24px;
+    }
+
+    .tree-children > .tree-item::after {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 17px;
+      width: 13px;
+      height: 1.5px;
+      background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 22%, transparent);
+    }
+
+    /* Node card / row */
+    .node-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--foreground, var(--fb-fg));
+      background: var(--card, var(--fb-card));
+      border: 1px solid var(--border, var(--fb-border));
+      border-radius: var(--radius, 10px);
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .node-row:hover {
+      border-color: var(--ring, var(--primary, var(--fb-primary)));
+    }
+
+    .node-row:focus-visible {
+      outline: 2px solid var(--ring, var(--primary, var(--fb-primary)));
+      outline-offset: 1px;
+    }
+
+    /* Depth styling */
+    .node-row.depth-0 {
+      padding: 11px 14px;
+      border-width: 1.5px;
+      border-color: color-mix(in srgb, var(--primary, var(--fb-primary)) 45%, var(--border, var(--fb-border)));
+    }
+
+    .node-row.depth-1 {
+      padding: 9px 12px;
+    }
+
+    .node-row.depth-1.status-done {
+      border-left: 3px solid var(--success, var(--fb-success));
+    }
+
+    .node-row.depth-1.status-next {
+      border-left: 3px solid var(--warning, var(--fb-warning));
+    }
+
+    .node-row.depth-2 {
+      padding: 7px 10px;
+      background: var(--secondary, var(--fb-secondary));
+    }
+
+    .node-row.depth-3 {
+      padding: 6px 10px;
+      background: transparent;
+      border-color: color-mix(in srgb, var(--border, var(--fb-border)) 75%, transparent);
+      cursor: default;
+    }
+
+    .node-row.depth-3:hover {
+      border-color: color-mix(in srgb, var(--border, var(--fb-border)) 95%, transparent);
+    }
+
+    /* Chevron */
+    .chevron {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-foreground, var(--fb-muted));
+      transition: transform 0.18s ease;
+    }
+
+    .chevron.expanded {
+      transform: rotate(90deg);
+      color: var(--foreground, var(--fb-fg));
+    }
+
+    /* Code badge */
+    .code-badge {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      background: var(--secondary, var(--fb-secondary));
+      color: var(--foreground, var(--fb-fg));
+      border: 1px solid var(--border, var(--fb-border));
+    }
+
+    .code-badge.done {
+      background: color-mix(in srgb, var(--success, var(--fb-success)) 16%, transparent);
+      border-color: color-mix(in srgb, var(--success, var(--fb-success)) 40%, transparent);
+      color: var(--success, var(--fb-success));
+    }
+
+    .code-badge.next {
+      background: color-mix(in srgb, var(--warning, var(--fb-warning)) 16%, transparent);
+      border-color: color-mix(in srgb, var(--warning, var(--fb-warning)) 40%, transparent);
+      color: var(--warning, var(--fb-warning));
+    }
+
+    /* Text content */
+    .node-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground, var(--fb-fg));
+      word-break: break-word;
+    }
+
+    .depth-0 .node-title {
+      font-size: 14.5px;
+    }
+
+    .depth-2 .node-title {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .depth-3 .node-title {
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .depth-3.status-done .node-title {
+      color: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .node-subtitle {
+      font-size: 11.5px;
+      color: var(--muted-foreground, var(--fb-muted));
+    }
+
+    /* Right metadata */
+    .node-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .date-tag {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 10.5px;
+      color: var(--muted-foreground, var(--fb-muted));
+      white-space: nowrap;
+    }
+
+    .count-pill {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--secondary, var(--fb-secondary));
+      color: var(--muted-foreground, var(--fb-muted));
+      white-space: nowrap;
+    }
+
+    .count-pill.done {
+      background: color-mix(in srgb, var(--success, var(--fb-success)) 16%, transparent);
+      color: var(--success, var(--fb-success));
+    }
+
+    .mini-bar {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 14%, transparent);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--success, var(--fb-success));
+    }
+
+    .step-check {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 520px) {
+      .tree-children {
+        padding-left: 16px;
+      }
+      .tree-children > .tree-item::before {
+        left: -9px;
+      }
+      .tree-children > .tree-item::after {
+        left: -9px;
+        width: 9px;
+      }
+      .date-tag,
+      .mini-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <div class="stats" id="stats"></div>
+      <div class="controls">
+        <button class="btn" type="button" id="btn-phases">Phases Only</button>
+        <button class="btn" type="button" id="btn-subphases">Show Subphases</button>
+        <button class="btn" type="button" id="btn-expand-all">Expand All</button>
+        <button class="btn" type="button" id="btn-collapse-all">Collapse All</button>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot done"></span> Done</span>
+      <span class="legend-item"><span class="dot next"></span> Up Next / Active</span>
+      <span class="legend-item"><span class="dot todo"></span> Planned</span>
+      <span class="legend-item" style="margin-left:auto;">Click any branch to expand or collapse</span>
+    </div>
+
+    <ul class="tree-root" id="tree-root"></ul>
+  </div>
+
+  <script>
+    /**
+     * FootyPlanner v2 — Living Project Progress Tree
+     * Status values: "done" | "next" | "todo"
+     * Update statuses here as chunks & steps complete.
+     */
+    const PROJECT_TREE = {
+      id: "root",
+      code: "v2",
+      title: "FootyPlanner v2",
+      subtitle: "Java 21 · Spring Boot 3 · PostgreSQL + PostGIS · Modular Monolith → Microservices",
+      dates: "Nov 2026 – Mar 2027",
+      status: "next",
+      children: [
+        {
+          id: "p0",
+          code: "Phase 0",
+          title: "Foundation & Local Production-Like Sandbox",
+          subtitle: "Skeleton, Docker PostGIS, Flyway baseline, ArchUnit & Testcontainers",
+          dates: "Nov 27 – Dec 1",
+          status: "done",
+          children: [
+            {
+              id: "0a",
+              code: "0a",
+              title: "Workspace & project setup",
+              dates: "Nov 27–29",
+              status: "done",
+              children: [
+                { id: "0a-1", title: "Repo layout & Gradle Kotlin DSL setup (ADRs 0001–0002)", status: "done" },
+                { id: "0a-2", title: "Spring Boot 3 & Java 21 skeleton with Spotless formatting", status: "done" },
+                { id: "0a-3", title: "Pragmatic Clean module packages (catalog, ingest, trips, auth, notifications)", status: "done" },
+                { id: "0a-4", title: "ArchUnit module boundary tests enforced (ADRs 0003, 0005)", status: "done" }
+              ]
+            },
+            {
+              id: "0b",
+              code: "0b",
+              title: "Local infrastructure & testing foundation",
+              dates: "Nov 30 – Dec 1",
+              status: "done",
+              children: [
+                { id: "0b-1", title: "Multi-arch docker-compose.yml with PostgreSQL + PostGIS (ADR 0004)", status: "done" },
+                { id: "0b-2", title: "Flyway V1 baseline migration (PostGIS extension + 5 module schemas)", status: "done" },
+                { id: "0b-3", title: "Spring Actuator health probes (/actuator/health)", status: "done" },
+                { id: "0b-4", title: "Testcontainers integration test baseline against real Postgres + PostGIS", status: "done" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "p1",
+          code: "Phase 1",
+          title: "Core Domain Monolith (Fixtures, Geo Search & Ingestion)",
+          subtitle: "Functional parity with v1 on Spring Boot + PostGIS + MinIO with WireMock & Resilience4j",
+          dates: "Dec 2 – Dec 22",
+          status: "next",
+          children: [
+            {
+              id: "1a",
+              code: "1a",
+              title: "Core database schema & PostGIS model",
+              dates: "Dec 2–7",
+              status: "done",
+              children: [
+                { id: "1a-1", title: "Decided Spring JdbcClient persistence behind domain ports (ADR 0006)", status: "done" },
+                { id: "1a-2", title: "Flyway V2–V3 migrations (8 catalog/ingest tables, 26 competitions, 54 venue overrides)", status: "done" },
+                { id: "1a-3", title: "PostGIS geography(Point, 4326) generated column, GiST index & ST_DWithin / ST_MakeEnvelope queries", status: "done" },
+                { id: "1a-4", title: "Catalog & ingest domain models, JdbcClient adapters & Testcontainers PostGIS tests (PR #1)", status: "done" }
+              ]
+            },
+            {
+              id: "1b",
+              code: "1b",
+              title: "Ingestion pipeline & WireMock test harness",
+              dates: "Dec 6–10",
+              status: "next",
+              children: [
+                { id: "1b-1", title: "Port ESPN Scoreboard & Photon geocoder HTTP clients with Spring RestClient + offline WireMock tests (PR #2)", status: "done" },
+                { id: "1b-2", title: "Implement idempotent diff & upsert pipeline (ADR 0007, fixture_changes, unit & Testcontainers integration tests)", status: "done" },
+                { id: "1b-3", title: "Add MinIO/S3 to Docker Compose & copy team crests to object storage", status: "next" },
+                { id: "1b-4", title: "Build end-to-end offline integration tests with Testcontainers + WireMock", status: "todo" }
+              ]
+            },
+            {
+              id: "1c",
+              code: "1c",
+              title: "Upstream resilience & scheduling",
+              dates: "Dec 11–14",
+              status: "todo",
+              children: [
+                { id: "1c-1", title: "Configure Resilience4j circuit breaker, retry with jitter & rate limiter", status: "todo" },
+                { id: "1c-2", title: "Build scheduler / queue mechanism for full sweeps & live refreshes", status: "todo" },
+                { id: "1c-3", title: "Test resilience policies against slow & failing WireMock stubs", status: "todo" }
+              ]
+            },
+            {
+              id: "1d",
+              code: "1d",
+              title: "Catalog & Geospatial REST API",
+              dates: "Dec 15–18",
+              status: "todo",
+              children: [
+                { id: "1d-1", title: "Build /api/v1/fixtures, /api/v1/competitions & /api/v1/status endpoints", status: "todo" },
+                { id: "1d-2", title: "Implement PostGIS radius ('Near a place') & map-viewport queries", status: "todo" },
+                { id: "1d-3", title: "Add server-side pagination, filtering & sorting", status: "todo" },
+                { id: "1d-4", title: "Standardize RFC 7807 ProblemDetail errors & OpenAPI docs", status: "todo" }
+              ]
+            },
+            {
+              id: "1e",
+              code: "1e",
+              title: "Frontend integration",
+              dates: "Dec 19–22",
+              status: "todo",
+              children: [
+                { id: "1e-1", title: "Generate TypeScript API client & types from OpenAPI spec", status: "todo" },
+                { id: "1e-2", title: "Point existing React map UI (frontend/) at the Spring Boot API", status: "todo" },
+                { id: "1e-3", title: "Verify live-ingested fixtures, spatial search & MinIO crests end-to-end", status: "todo" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "p2",
+          code: "Phase 2",
+          title: "Observability, Load Testing & Performance",
+          subtitle: "Three pillars locally, k6 benchmarks, SQL tuning, Redis caching & failure drills",
+          dates: "Jan 2 – Jan 18",
+          status: "todo",
+          children: [
+            {
+              id: "2a",
+              code: "2a",
+              title: "The three pillars locally",
+              dates: "Jan 2–6",
+              status: "todo",
+              children: [
+                { id: "2a-1", title: "Add structured JSON logging with Trace & Span IDs", status: "todo" },
+                { id: "2a-2", title: "Export Micrometer metrics to Prometheus + Grafana dashboards (RED, JVM, HikariCP)", status: "todo" },
+                { id: "2a-3", title: "Add OpenTelemetry → Jaeger distributed tracing to docker-compose.yml", status: "todo" }
+              ]
+            },
+            {
+              id: "2b",
+              code: "2b",
+              title: "Baseline load tests & SQL tuning",
+              dates: "Jan 7–10",
+              status: "todo",
+              children: [
+                { id: "2b-1", title: "Write k6 load test scripts simulating browsing & Saturday matchday peaks", status: "todo" },
+                { id: "2b-2", title: "Analyze slow queries with EXPLAIN (ANALYZE, BUFFERS) & tune indexes", status: "todo" },
+                { id: "2b-3", title: "Tune HikariCP pool settings & benchmark Java 21 virtual threads", status: "todo" },
+                { id: "2b-4", title: "Document before/after p95/p99 latency & throughput benchmarks", status: "todo" }
+              ]
+            },
+            {
+              id: "2c",
+              code: "2c",
+              title: "Multi-tier caching with Redis",
+              dates: "Jan 11–14",
+              status: "todo",
+              children: [
+                { id: "2c-1", title: "Add Redis to Docker Compose & implement cache-aside for hot fixtures & competitions", status: "todo" },
+                { id: "2c-2", title: "Wire write/event-driven cache invalidation when ingestion updates fixtures", status: "todo" },
+                { id: "2c-3", title: "Measure cache hit ratios & p99 latency drops under k6 load", status: "todo" }
+              ]
+            },
+            {
+              id: "2d",
+              code: "2d",
+              title: "Controlled failure drills",
+              dates: "Jan 15–18",
+              status: "todo",
+              children: [
+                { id: "2d-1", title: "Slow down WireMock ESPN & verify circuit breakers / graceful degradation", status: "todo" },
+                { id: "2d-2", title: "Stop Redis under load & confirm fallback to Postgres", status: "todo" },
+                { id: "2d-3", title: "Cap DB connections to observe pool exhaustion, metrics & alert thresholds", status: "todo" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "p3",
+          code: "Phase 3",
+          title: "Identity, Security & Collaborative Trips",
+          subtitle: "Spring Security, JWT/JWKS, group RBAC, optimistic locking & Groundhopping Passport",
+          dates: "Jan 19 – Feb 8",
+          status: "todo",
+          children: [
+            {
+              id: "3a",
+              code: "3a",
+              title: "Authentication & security internals",
+              dates: "Jan 19–25",
+              status: "todo",
+              children: [
+                { id: "3a-1", title: "Decide auth architecture (ADR) & configure Spring SecurityFilterChain", status: "todo" },
+                { id: "3a-2", title: "Implement Argon2/BCrypt password hashing & registration/login flows", status: "todo" },
+                { id: "3a-3", title: "Issue asymmetric JWT access tokens + rotating, revocable refresh tokens", status: "todo" },
+                { id: "3a-4", title: "Optional OAuth2/OIDC login integration", status: "todo" }
+              ]
+            },
+            {
+              id: "3b",
+              code: "3b",
+              title: "User trips & calendar feeds",
+              dates: "Jan 26–29",
+              status: "todo",
+              children: [
+                { id: "3b-1", title: "Build account-owned saved trips schema & CRUD API", status: "todo" },
+                { id: "3b-2", title: "Implement live subscribable .ics calendar feeds (/t/{id}.ics)", status: "todo" },
+                { id: "3b-3", title: "Add user home-base & favourite competition preferences", status: "todo" }
+              ]
+            },
+            {
+              id: "3c",
+              code: "3c",
+              title: "Group collaboration & concurrency",
+              dates: "Jan 30 – Feb 4",
+              status: "todo",
+              children: [
+                { id: "3c-1", title: "Add trip collaborators with RBAC (OWNER / EDITOR / VIEWER) & 401/403 tests", status: "todo" },
+                { id: "3c-2", title: "Implement shareable invite tokens, fixture voting & trip notes", status: "todo" },
+                { id: "3c-3", title: "Add optimistic locking (@Version) verified by concurrent-write tests", status: "todo" }
+              ]
+            },
+            {
+              id: "3d",
+              code: "3d",
+              title: "Groundhopping passport",
+              dates: "Feb 5–8",
+              status: "todo",
+              children: [
+                { id: "3d-1", title: "Build attended-match & stadium logging endpoints", status: "todo" },
+                { id: "3d-2", title: "Compute personal travel, stadium & competition statistics", status: "todo" },
+                { id: "3d-3", title: "Back stats with optimized SQL aggregations / materialized views", status: "todo" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "p4",
+          code: "Phase 4",
+          title: "Event-Driven Architecture, Alerts & Real-Time",
+          subtitle: "Transactional Outbox, clash detection, DLQ notifications, live SSE & Trip Optimizer",
+          dates: "Feb 9 – Mar 5",
+          status: "todo",
+          children: [
+            {
+              id: "4a",
+              code: "4a",
+              title: "Message broker & Transactional Outbox",
+              dates: "Feb 9–14",
+              status: "todo",
+              children: [
+                { id: "4a-1", title: "Decide message broker: Kafka vs RabbitMQ (ADR) & add to Docker Compose", status: "todo" },
+                { id: "4a-2", title: "Implement Transactional Outbox table & relay in Ingestion module", status: "todo" },
+                { id: "4a-3", title: "Publish reliable FixtureChanged & ScoreUpdated domain events", status: "todo" }
+              ]
+            },
+            {
+              id: "4b",
+              code: "4b",
+              title: "Automated clash detection",
+              dates: "Feb 15–18",
+              status: "todo",
+              children: [
+                { id: "4b-1", title: "Consume FixtureChanged events in Trips module", status: "todo" },
+                { id: "4b-2", title: "Recalculate kick-off overlaps & transfer clashes for affected trips", status: "todo" },
+                { id: "4b-3", title: "Emit TripClashDetected events & mark trips 'Changed since last checked'", status: "todo" }
+              ]
+            },
+            {
+              id: "4c",
+              code: "4c",
+              title: "Notification engine",
+              dates: "Feb 19–24",
+              status: "todo",
+              children: [
+                { id: "4c-1", title: "Build fixture/team watchlists & user alert preferences", status: "todo" },
+                { id: "4c-2", title: "Implement consumer idempotency, deduplication, retries & Dead-Letter Queue (DLQ)", status: "todo" },
+                { id: "4c-3", title: "Build in-app alert inbox & local email testing via Mailpit", status: "todo" }
+              ]
+            },
+            {
+              id: "4d",
+              code: "4d",
+              title: "Real-time live scores (SSE)",
+              dates: "Feb 25–28",
+              status: "todo",
+              children: [
+                { id: "4d-1", title: "Stream live score & status transitions (PRE → IN → POST) via SSE", status: "todo" },
+                { id: "4d-2", title: "Fan out updates across replicas using Redis Pub/Sub", status: "todo" },
+                { id: "4d-3", title: "Verify real-time delivery running 2 backend instances behind a proxy", status: "todo" }
+              ]
+            },
+            {
+              id: "4e",
+              code: "4e",
+              title: "Trip optimizer",
+              dates: "Mar 1–5",
+              status: "todo",
+              children: [
+                { id: "4e-1", title: "Build cached venue-to-venue travel-time matrix (routing API + Haversine fallback)", status: "todo" },
+                { id: "4e-2", title: "Implement feasible multi-match itinerary generator for base place & dates", status: "todo" }
+              ]
+            }
+          ]
+        },
+        {
+          id: "p5",
+          code: "Phase 5",
+          title: "Microservices Extraction & Production Deployment",
+          subtitle: "Spring Cloud Gateway, incremental service extraction, CI/CD & Terraform deployment",
+          dates: "Mar 6 – Mar 30",
+          status: "todo",
+          children: [
+            {
+              id: "5a",
+              code: "5a",
+              title: "API Gateway",
+              dates: "Mar 6–10",
+              status: "todo",
+              children: [
+                { id: "5a-1", title: "Put Spring Cloud Gateway in front with centralized routing & correlation IDs", status: "todo" },
+                { id: "5a-2", title: "Configure Redis-backed distributed rate limiting", status: "todo" },
+                { id: "5a-3", title: "Add edge JWKS JWT verification", status: "todo" }
+              ]
+            },
+            {
+              id: "5b",
+              code: "5b",
+              title: "First extraction — Notification Service",
+              dates: "Mar 11–15",
+              status: "todo",
+              children: [
+                { id: "5b-1", title: "Peel out Notifications module into standalone deployable with its own DB", status: "todo" },
+                { id: "5b-2", title: "Add Dockerfile & event contract tests", status: "todo" }
+              ]
+            },
+            {
+              id: "5c",
+              code: "5c",
+              title: "Second extraction — Ingestion Service",
+              dates: "Mar 16–20",
+              status: "todo",
+              children: [
+                { id: "5c-1", title: "Isolate upstream polling, Resilience4j, Outbox & MinIO uploads into own service + DB", status: "todo" },
+                { id: "5c-2", title: "Verify decoupled Catalog updates across the message broker", status: "todo" }
+              ]
+            },
+            {
+              id: "5d",
+              code: "5d",
+              title: "Third extraction — Auth Service (optional)",
+              dates: "Mar 21–24",
+              status: "todo",
+              children: [
+                { id: "5d-1", title: "Separate identity issuing & /.well-known/jwks.json from resource servers", status: "todo" },
+                { id: "5d-2", title: "Verify end-to-end JWT validation across gateway & downstream services", status: "todo" }
+              ]
+            },
+            {
+              id: "5e",
+              code: "5e",
+              title: "Production readiness & deployment",
+              dates: "Mar 25–30",
+              status: "todo",
+              children: [
+                { id: "5e-1", title: "Create multi-stage Docker builds & graceful shutdown configuration", status: "todo" },
+                { id: "5e-2", title: "Build CI/CD pipeline (automated tests, builds & container images)", status: "todo" },
+                { id: "5e-3", title: "Provision infrastructure with Terraform (IaC)", status: "todo" },
+                { id: "5e-4", title: "Deploy to Ubuntu server / VPS or k3s & verify unified Jaeger traces", status: "todo" }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // Track expanded node IDs. Default: root expanded so all Phases (0-5) are visible and clean.
+    const expanded = new Set(["root"]);
+
+    function countLeaves(node) {
+      if (!node.children || node.children.length === 0) {
+        return { total: 1, done: node.status === "done" ? 1 : 0 };
+      }
+      return node.children.reduce(
+        (acc, child) => {
+          const c = countLeaves(child);
+          return { total: acc.total + c.total, done: acc.done + c.done };
+        },
+        { total: 0, done: 0 }
+      );
+    }
+
+    function countSubphases(root) {
+      let total = 0;
+      let done = 0;
+      for (const phase of root.children) {
+        for (const sub of phase.children || []) {
+          total++;
+          if (sub.status === "done") done++;
+        }
+      }
+      return { total, done };
+    }
+
+    function chevronSvg() {
+      return `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function checkSvg(status) {
+      if (status === "done") {
+        return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" fill="var(--success, #22c55e)" fill-opacity="0.18" stroke="var(--success, #22c55e)" stroke-width="1.3"/>
+          <path d="M5.2 8.2L7.1 10.1L10.9 6.1" stroke="var(--success, #22c55e)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (status === "next") {
+        return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" fill="var(--warning, #f59e0b)" fill-opacity="0.18" stroke="var(--warning, #f59e0b)" stroke-width="1.3"/>
+          <circle cx="8" cy="8" r="2.5" fill="var(--warning, #f59e0b)"/>
+        </svg>`;
+      }
+      return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" stroke="var(--muted-foreground, #6b7280)" stroke-width="1.3" stroke-opacity="0.7"/>
+      </svg>`;
+    }
+
+    function renderNode(node, depth) {
+      const li = document.createElement("li");
+      li.className = "tree-item";
+
+      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+      const isExpanded = expanded.has(node.id);
+      const leafStats = countLeaves(node);
+      const pct = leafStats.total > 0 ? Math.round((leafStats.done / leafStats.total) * 100) : 0;
+
+      const row = document.createElement(hasChildren ? "button" : "div");
+      if (hasChildren) {
+        row.type = "button";
+        row.setAttribute("aria-expanded", String(isExpanded));
+      }
+      row.className = `node-row depth-${depth} status-${node.status}`;
+
+      if (hasChildren) {
+        const chev = document.createElement("span");
+        chev.className = `chevron${isExpanded ? " expanded" : ""}`;
+        chev.innerHTML = chevronSvg();
+        row.appendChild(chev);
+
+        const dot = document.createElement("span");
+        dot.className = `dot ${node.status}`;
+        row.appendChild(dot);
+      } else {
+        const chk = document.createElement("span");
+        chk.className = "step-check";
+        chk.innerHTML = checkSvg(node.status);
+        row.appendChild(chk);
+      }
+
+      if (node.code) {
+        const badge = document.createElement("span");
+        badge.className = `code-badge ${node.status}`;
+        badge.textContent = node.code;
+        row.appendChild(badge);
+      }
+
+      const main = document.createElement("div");
+      main.className = "node-main";
+
+      const title = document.createElement("div");
+      title.className = "node-title";
+      title.textContent = node.title;
+      main.appendChild(title);
+
+      if (node.subtitle && (depth === 0 || (depth === 1 && isExpanded))) {
+        const sub = document.createElement("div");
+        sub.className = "node-subtitle";
+        sub.textContent = node.subtitle;
+        main.appendChild(sub);
+      }
+      row.appendChild(main);
+
+      if (hasChildren) {
+        const meta = document.createElement("div");
+        meta.className = "node-meta";
+
+        if (node.dates) {
+          const dt = document.createElement("span");
+          dt.className = "date-tag";
+          dt.textContent = node.dates;
+          meta.appendChild(dt);
+        }
+
+        if (depth <= 1) {
+          const bar = document.createElement("div");
+          bar.className = "mini-bar";
+          const fill = document.createElement("div");
+          fill.className = "mini-bar-fill";
+          fill.style.width = `${pct}%`;
+          bar.appendChild(fill);
+          meta.appendChild(bar);
+        }
+
+        const pill = document.createElement("span");
+        pill.className = `count-pill${node.status === "done" ? " done" : ""}`;
+        if (depth === 0) {
+          pill.textContent = `${node.children.length} phases`;
+        } else if (depth === 1) {
+          const doneSubs = node.children.filter((c) => c.status === "done").length;
+          pill.textContent = `${doneSubs}/${node.children.length} chunks`;
+        } else {
+          pill.textContent = `${leafStats.done}/${leafStats.total} steps`;
+        }
+        meta.appendChild(pill);
+        row.appendChild(meta);
+
+        row.addEventListener("click", () => {
+          if (expanded.has(node.id)) {
+            expanded.delete(node.id);
+          } else {
+            expanded.add(node.id);
+          }
+          render();
+        });
+      }
+
+      li.appendChild(row);
+
+      if (hasChildren) {
+        const ul = document.createElement("ul");
+        ul.className = `tree-children${isExpanded ? "" : " collapsed"}`;
+        if (isExpanded) {
+          for (const child of node.children) {
+            ul.appendChild(renderNode(child, depth + 1));
+          }
+        }
+        li.appendChild(ul);
+      }
+
+      return li;
+    }
+
+    function collectIds(node, maxDepth, currentDepth = 0, out = []) {
+      if (currentDepth <= maxDepth && node.children && node.children.length > 0) {
+        out.push(node.id);
+        for (const child of node.children) {
+          collectIds(child, maxDepth, currentDepth + 1, out);
+        }
+      }
+      return out;
+    }
+
+    function renderStats() {
+      const sub = countSubphases(PROJECT_TREE);
+      const steps = countLeaves(PROJECT_TREE);
+      const pct = Math.round((steps.done / steps.total) * 100);
+      document.getElementById("stats").innerHTML = `
+        <span class="stat-pill">
+          <span>${sub.done}/${sub.total} chunks</span>
+          <span class="stat-muted">· ${steps.done}/${steps.total} steps (${pct}%)</span>
+        </span>
+        <div class="overall-bar" title="${pct}% complete">
+          <div class="overall-bar-fill" style="width:${pct}%"></div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      const rootEl = document.getElementById("tree-root");
+      rootEl.innerHTML = "";
+      rootEl.appendChild(renderNode(PROJECT_TREE, 0));
+    }
+
+    document.getElementById("btn-phases").addEventListener("click", () => {
+      expanded.clear();
+      expanded.add("root");
+      render();
+    });
+
+    document.getElementById("btn-subphases").addEventListener("click", () => {
+      expanded.clear();
+      for (const id of collectIds(PROJECT_TREE, 1)) expanded.add(id);
+      render();
+    });
+
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      expanded.clear();
+      for (const id of collectIds(PROJECT_TREE, 3)) expanded.add(id);
+      render();
+    });
+
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      expanded.clear();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

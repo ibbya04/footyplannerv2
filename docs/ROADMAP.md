@@ -22,7 +22,7 @@ Each **Phase** is broken into **Chunks** (`1a`, `1b`, `1c`), which break into PR
 - [x] **1a. Core database schema & PostGIS model:** Decide persistence library (ADR 0006); Flyway migrations for `competitions`, `teams`, `venues`, `venue_overrides`, `fixtures`, `fixture_changes`, plus spatial geography columns and `GiST` indexes.
 - [ ] **1b. Ingestion pipeline & WireMock test harness:**
   - [x] **1b.1** Port ESPN & Photon HTTP clients (`RestClient`) + offline WireMock tests (including 403/429/503, timeouts, and malformed JSON).
-  - [ ] **1b.2** Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
+  - [x] **1b.2** Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
   - [ ] **1b.3** Crest copying to MinIO/S3 (add MinIO to `docker-compose.yml`).
   - [ ] **1b.4** End-to-end offline integration tests with Testcontainers + WireMock.
 - [ ] **1c. Upstream resilience & scheduling:** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) and a clean scheduler/queue mechanism for sweeps and live refreshes.
