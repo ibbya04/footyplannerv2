@@ -32,7 +32,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       color: var(--foreground, var(--fb-fg));
     }
 
@@ -48,17 +48,17 @@
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: calc(var(--radius, 10px) * 0.75);
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: calc(var(--radius, 10px) * 0.7);
       border: 1px solid var(--border, var(--fb-border));
       background: var(--secondary, var(--fb-secondary));
       color: var(--foreground, var(--fb-fg));
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
 
     .flow-btn:hover {
@@ -78,8 +78,8 @@
     }
 
     .flow-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: currentColor;
       opacity: 0.75;
@@ -90,7 +90,7 @@
       background: var(--card, var(--fb-card));
       border: 1px solid var(--border, var(--fb-border));
       border-radius: var(--radius, 10px);
-      padding: 12px;
+      padding: 10px;
       overflow: hidden;
     }
 
@@ -101,22 +101,56 @@
       user-select: none;
     }
 
+    /* Layer / Tier Key Pills */
+    .tier-pill {
+      fill: var(--secondary, var(--fb-secondary));
+      stroke: var(--border, var(--fb-border));
+      stroke-width: 1;
+      rx: 8;
+    }
+
+    .tier-pill.ext {
+      stroke: color-mix(in srgb, var(--warning, var(--fb-warning)) 45%, var(--border, var(--fb-border)));
+    }
+
+    .tier-pill.code {
+      stroke: color-mix(in srgb, var(--primary, var(--fb-primary)) 50%, var(--border, var(--fb-border)));
+    }
+
+    .tier-pill.data {
+      stroke: color-mix(in srgb, var(--success, var(--fb-success)) 50%, var(--border, var(--fb-border)));
+    }
+
+    .tier-title {
+      font-size: 9.2px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      fill: var(--foreground, var(--fb-fg));
+    }
+
+    .tier-rule {
+      stroke: var(--border, var(--fb-border));
+      stroke-width: 1;
+      opacity: 0.55;
+    }
+
     /* SVG base styles */
     .zone-box {
       fill: var(--secondary, var(--fb-secondary));
       stroke: var(--border, var(--fb-border));
-      stroke-width: 1.25;
+      stroke-width: 1.2;
       rx: 10;
     }
 
     .zone-box.dashed {
       fill: transparent;
       stroke-dasharray: 5 4;
-      opacity: 0.7;
+      opacity: 0.72;
     }
 
     .zone-label {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -125,8 +159,19 @@
 
     .zone-sub {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 9.5px;
+      font-size: 9px;
       fill: var(--muted-foreground, var(--fb-muted));
+    }
+
+    .tx-banner {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 8.5px;
+      font-weight: 600;
+      fill: var(--warning, var(--fb-warning));
+    }
+
+    .tx-banner.ok {
+      fill: var(--success, var(--fb-success));
     }
 
     .node {
@@ -137,7 +182,7 @@
     .node rect.card {
       fill: var(--card, var(--fb-card));
       stroke: var(--border, var(--fb-border));
-      stroke-width: 1.25;
+      stroke-width: 1.2;
       rx: 7;
       transition: stroke 0.22s ease, stroke-width 0.22s ease, fill 0.22s ease;
     }
@@ -145,6 +190,16 @@
     .node.ext rect.card {
       fill: var(--secondary, var(--fb-secondary));
       stroke-dasharray: 4 3;
+    }
+
+    .node.planned rect.card {
+      fill: transparent;
+      stroke-dasharray: 4 3;
+      opacity: 0.85;
+    }
+
+    .node.planned text.title {
+      fill: var(--muted-foreground, var(--fb-muted));
     }
 
     .node.db rect.card {
@@ -156,31 +211,20 @@
     }
 
     .node text.title {
-      font-size: 11px;
+      font-size: 10.6px;
       font-weight: 650;
       fill: var(--foreground, var(--fb-fg));
     }
 
     .node text.sub {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 8.2px;
+      font-size: 8.4px;
       fill: var(--muted-foreground, var(--fb-muted));
-    }
-
-    .node text.badge {
-      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 8.2px;
-      font-weight: 600;
-      fill: var(--warning, var(--fb-warning));
-    }
-
-    .node text.badge-ok {
-      fill: var(--success, var(--fb-success));
     }
 
     /* Dimming & Highlighting */
     .dimmed {
-      opacity: 0.22;
+      opacity: 0.2;
     }
 
     .node.hl-primary rect.card {
@@ -210,35 +254,35 @@
     /* Edges */
     .edge {
       fill: none;
-      stroke: color-mix(in srgb, var(--muted-foreground, var(--fb-muted)) 55%, transparent);
-      stroke-width: 1.5;
+      stroke: color-mix(in srgb, var(--muted-foreground, var(--fb-muted)) 52%, transparent);
+      stroke-width: 1.4;
       transition: opacity 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
     }
 
     .edge.active-flow {
       stroke: var(--primary, var(--fb-primary));
-      stroke-width: 2.4;
+      stroke-width: 2.2;
       stroke-dasharray: 6 4;
       animation: flowDash 0.85s linear infinite;
     }
 
     .edge.active-success {
       stroke: var(--success, var(--fb-success));
-      stroke-width: 2.4;
+      stroke-width: 2.2;
       stroke-dasharray: 6 4;
       animation: flowDash 0.85s linear infinite;
     }
 
     .edge.active-warning {
       stroke: var(--warning, var(--fb-warning));
-      stroke-width: 2.4;
+      stroke-width: 2.2;
       stroke-dasharray: 6 4;
       animation: flowDash 0.85s linear infinite;
     }
 
     .edge.active-danger {
       stroke: var(--destructive, var(--fb-destructive));
-      stroke-width: 2.4;
+      stroke-width: 2.2;
       stroke-dasharray: 6 4;
       animation: flowDash 0.85s linear infinite;
     }
@@ -273,9 +317,13 @@
       fill: var(--success, var(--fb-success));
     }
 
+    .step-badge-circle.warning {
+      fill: var(--warning, var(--fb-warning));
+    }
+
     .step-badge-text {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       fill: #ffffff;
       text-anchor: middle;
@@ -287,10 +335,10 @@
       background: var(--card, var(--fb-card));
       border: 1px solid var(--border, var(--fb-border));
       border-radius: var(--radius, 10px);
-      padding: 16px 18px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
     }
 
     .inspector-head {
@@ -302,45 +350,50 @@
     }
 
     .inspector-title {
-      font-size: 15.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--foreground, var(--fb-fg));
     }
 
     .inspector-desc {
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 12.5px;
+      line-height: 1.45;
       color: var(--muted-foreground, var(--fb-muted));
       margin: 0;
     }
 
     .overview-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
     }
 
     .overview-card {
       background: var(--secondary, var(--fb-secondary));
       border: 1px solid var(--border, var(--fb-border));
       border-radius: calc(var(--radius, 10px) * 0.7);
-      padding: 10px 12px;
-      font-size: 12.5px;
-      line-height: 1.5;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: var(--muted-foreground, var(--fb-muted));
     }
 
     .overview-card strong {
       display: block;
-      font-size: 12.5px;
+      font-size: 11.8px;
       color: var(--foreground, var(--fb-fg));
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+    }
+
+    .overview-card code {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+      font-size: 10.8px;
     }
 
     .step-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .step-pill {
@@ -349,9 +402,9 @@
       background: var(--secondary, var(--fb-secondary));
       color: var(--foreground, var(--fb-fg));
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 500;
-      padding: 6px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -375,13 +428,13 @@
     }
 
     .step-detail {
-      font-size: 13.5px;
-      line-height: 1.6;
+      font-size: 12.5px;
+      line-height: 1.5;
       color: var(--foreground, var(--fb-fg));
       background: var(--secondary, var(--fb-secondary));
       border-radius: calc(var(--radius, 10px) * 0.7);
-      padding: 12px 14px;
-      border-left: 3.5px solid var(--primary, var(--fb-primary));
+      padding: 10px 12px;
+      border-left: 3px solid var(--primary, var(--fb-primary));
     }
 
     .step-detail.danger {
@@ -390,8 +443,8 @@
 
     .step-detail code {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 12.2px;
-      padding: 1px 5px;
+      font-size: 11.5px;
+      padding: 1px 4px;
       border-radius: 4px;
       background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 10%, transparent);
     }
@@ -408,7 +461,10 @@
         <span class="flow-dot"></span> ESPN Ingestion
       </button>
       <button class="flow-btn" type="button" data-flow="photon">
-        <span class="flow-dot"></span> Photon Geocoding
+        <span class="flow-dot"></span> Venue Geocoding
+      </button>
+      <button class="flow-btn" type="button" data-flow="crests">
+        <span class="flow-dot"></span> Crest Sync (MinIO)
       </button>
       <button class="flow-btn" type="button" data-flow="rollback">
         <span class="flow-dot"></span> Failure &amp; Rollback
@@ -417,200 +473,318 @@
 
     <!-- Interactive Architecture SVG -->
     <div class="stage">
-      <svg class="arch" viewBox="0 0 700 475" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FootyPlanner v2 Modular Monolith Architecture and Data Flow">
+      <svg class="arch" viewBox="0 0 856 462" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FootyPlanner v2 Modular Monolith Architecture and Data Flow">
         <defs>
-          <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--muted-foreground, #94a3b8)" opacity="0.65" />
           </marker>
-          <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <marker id="arrow-primary" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--primary, #3b82f6)" />
           </marker>
-          <marker id="arrow-success" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <marker id="arrow-success" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--success, #16a34a)" />
           </marker>
-          <marker id="arrow-warning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <marker id="arrow-warning" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--warning, #d97706)" />
           </marker>
-          <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <marker id="arrow-danger" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--destructive, #dc2626)" />
           </marker>
         </defs>
 
-        <!-- ==================== ROW 1: EXTERNAL UPSTREAMS ==================== -->
-        <text x="16" y="16" class="zone-label">External Upstreams</text>
+        <!-- ==================== TIER 1: EXTERNAL SOURCES & EDGE ==================== -->
+        <rect class="tier-pill ext" x="14" y="4" width="136" height="17" />
+        <circle cx="24" cy="12.5" r="3.2" fill="var(--warning, #d97706)" />
+        <text x="33" y="15.5" class="tier-title">External &amp; Edge</text>
+        <text x="160" y="15.5" class="zone-sub">Upstreams (WireMock in E2E) · Upcoming API / UI (Ph 1d–1e)</text>
+        <!-- Solid vs Dashed Key on top right -->
+        <rect x="688" y="8" width="12" height="8" rx="2" fill="var(--card, #f8fafc)" stroke="var(--border, #cbd5e1)" stroke-width="1.2" />
+        <text x="705" y="15.5" class="zone-sub">Built</text>
+        <rect x="742" y="8" width="12" height="8" rx="2" fill="transparent" stroke="var(--border, #cbd5e1)" stroke-width="1.2" stroke-dasharray="3 2" />
+        <text x="759" y="15.5" class="zone-sub">Planned / Ext</text>
 
         <g class="node ext" id="node-espn">
-          <rect class="card" x="16" y="24" width="165" height="44" />
-          <text class="title" x="28" y="43">ESPN Scoreboard API</text>
-          <text class="sub" x="28" y="58">HTTPS JSON · fixtures/scores</text>
+          <rect class="card" x="14" y="28" width="118" height="38" />
+          <text class="title" x="24" y="45">ESPN Scoreboard</text>
+          <text class="sub" x="24" y="58">HTTPS JSON</text>
         </g>
 
         <g class="node ext" id="node-photon">
-          <rect class="card" x="200" y="24" width="165" height="44" />
-          <text class="title" x="212" y="43">Photon / OSM Geocoder</text>
-          <text class="sub" x="212" y="58">HTTPS GeoJSON · lat/lng</text>
+          <rect class="card" x="138" y="28" width="120" height="38" />
+          <text class="title" x="148" y="45">Photon / OSM</text>
+          <text class="sub" x="148" y="58">GeoJSON lat/lng</text>
         </g>
 
-        <!-- Upcoming modules strip (top right) -->
-        <text x="410" y="16" class="zone-label">Planned Modules (Phases 3–4)</text>
-        <g class="node" id="node-planned">
-          <rect class="zone-box dashed" x="410" y="24" width="274" height="44" rx="7" />
-          <text class="sub" x="424" y="44">auth · trips · notifications</text>
-          <text class="sub" x="424" y="58">Isolated packages &amp; schemas (ArchUnit)</text>
+        <g class="node ext" id="node-espn-cdn">
+          <rect class="card" x="264" y="28" width="118" height="38" />
+          <text class="title" x="274" y="45">ESPN Crest CDN</text>
+          <text class="sub" x="274" y="58">PNG/WebP/SVG</text>
         </g>
 
-        <!-- ==================== ROW 2: MODULAR MONOLITH ==================== -->
-        <!-- INGEST MODULE -->
-        <rect class="zone-box" x="16" y="92" width="320" height="252" />
-        <text x="28" y="110" class="zone-label">ingest module</text>
-        <text x="128" y="110" class="zone-sub">com.footyplanner.ingest</text>
+        <g class="node planned" id="node-api-edge">
+          <rect class="card" x="406" y="28" width="292" height="38" />
+          <text class="title" x="418" y="45">REST API · React Map UI (Ph 1d–1e)</text>
+          <text class="sub" x="418" y="58">/api/v1/fixtures · PostGIS search · OpenAPI</text>
+        </g>
 
+        <!-- ==================== TIER 2: APPLICATION CODE ==================== -->
+        <line class="tier-rule" x1="14" y1="86" x2="842" y2="86" />
+
+        <!-- 1. INGEST MODULE -->
+        <rect class="zone-box" x="14" y="102" width="368" height="244" />
+        <text x="26" y="118" class="zone-label">ingest module</text>
+        <text x="122" y="118" class="zone-sub">com.footyplanner.ingest</text>
+
+        <!-- Row 2A: HTTP Clients -->
         <g class="node" id="node-espn-client">
-          <rect class="card" x="28" y="122" width="142" height="50" />
-          <text class="title" x="38" y="140">EspnScoreboardClient</text>
-          <text class="sub" x="38" y="153">infra · RestClient</text>
-          <text class="sub" x="38" y="165">→ FetchedScoreboard</text>
+          <rect class="card" x="24" y="130" width="112" height="40" />
+          <text class="title" x="34" y="147">ESPN Client</text>
+          <text class="sub" x="34" y="161">RestClient</text>
         </g>
 
         <g class="node" id="node-photon-client">
-          <rect class="card" x="182" y="122" width="142" height="50" />
-          <text class="title" x="192" y="140">PhotonGeocoderClient</text>
-          <text class="sub" x="192" y="153">infra · RestClient</text>
-          <text class="sub" x="192" y="165">→ GeocodeResult</text>
+          <rect class="card" x="142" y="130" width="112" height="40" />
+          <text class="title" x="152" y="147">Photon Client</text>
+          <text class="sub" x="152" y="161">RestClient</text>
         </g>
 
+        <g class="node" id="node-crest-dl">
+          <rect class="card" x="260" y="130" width="112" height="40" />
+          <text class="title" x="270" y="147">Crest DL</text>
+          <text class="sub" x="270" y="161">MIME · ≤ 2 MiB</text>
+        </g>
+
+        <!-- Row 2B: Application Services -->
         <g class="node" id="node-ingest-svc">
-          <rect class="card" x="28" y="196" width="296" height="54" />
-          <text class="title" x="38" y="214">ScoreboardIngestionService</text>
-          <text class="sub" x="38" y="227">application · orchestrates fetch → sync → audit</text>
-          <text class="badge" x="38" y="241">NO @Transactional (no DB conn held during HTTP)</text>
+          <rect class="card" x="24" y="190" width="112" height="42" />
+          <text class="title" x="34" y="208">ScoreboardSvc</text>
+          <text class="sub" x="34" y="222">sweep · live</text>
         </g>
 
+        <g class="node" id="node-geocode-svc">
+          <rect class="card" x="142" y="190" width="112" height="42" />
+          <text class="title" x="152" y="208">GeocodingSvc</text>
+          <text class="sub" x="152" y="222">geocode · batch</text>
+        </g>
+
+        <g class="node" id="node-crest-svc">
+          <rect class="card" x="260" y="190" width="112" height="42" />
+          <text class="title" x="270" y="208">CrestSyncSvc</text>
+          <text class="sub" x="270" y="222">crest_sync</text>
+        </g>
+
+        <!-- Row 2C: Ingest Infra Adapters -->
         <g class="node" id="node-ingest-repo">
-          <rect class="card" x="28" y="274" width="142" height="56" />
-          <text class="title" x="38" y="292">JdbcIngestRunRepo</text>
-          <text class="sub" x="38" y="305">infra · JdbcClient</text>
-          <text class="sub" x="38" y="318">start() / finish(OK|ERR)</text>
+          <rect class="card" x="24" y="270" width="112" height="64" />
+          <text class="title" x="34" y="290">IngestRunRepo</text>
+          <text class="sub" x="34" y="305">JdbcClient</text>
+          <text class="sub" x="34" y="319">ok | error · queue</text>
         </g>
 
-        <g class="node" id="node-sync-adapter">
-          <rect class="card" x="182" y="274" width="142" height="56" />
-          <text class="title" x="192" y="292">InProcessSyncAdapter</text>
-          <text class="sub" x="192" y="305">impl CatalogSyncPort</text>
-          <text class="sub" x="192" y="318">ACL → SyncCommand</text>
+        <g class="node" id="node-s3-adapter">
+          <rect class="card" x="142" y="270" width="112" height="64" />
+          <text class="title" x="152" y="290">S3CrestStorage</text>
+          <text class="sub" x="152" y="305">AWS SDK v2</text>
+          <text class="sub" x="152" y="319">MinIO · 7d cache</text>
         </g>
 
-        <!-- MODULE BOUNDARY LINE -->
-        <line x1="350" y1="96" x2="350" y2="340" stroke="var(--border, #cbd5e1)" stroke-width="1.25" stroke-dasharray="4 4" />
-        <text x="350" y="87" text-anchor="middle" class="zone-sub">ArchUnit boundary</text>
-
-        <!-- CATALOG MODULE -->
-        <rect class="zone-box" x="364" y="92" width="320" height="252" />
-        <text x="376" y="110" class="zone-label">catalog module</text>
-        <text x="485" y="110" class="zone-sub">com.footyplanner.catalog</text>
-
-        <g class="node facade" id="node-catalog-api">
-          <rect class="card" x="376" y="122" width="296" height="48" />
-          <text class="title" x="386" y="140">CatalogIngestionApi</text>
-          <text class="sub" x="386" y="153">api · public facade (only allowed cross-module entry)</text>
-          <text class="sub" x="386" y="164">SyncScoreboardCommand → ScoreboardSyncBatch</text>
+        <g class="node" id="node-catalog-adapters">
+          <rect class="card" x="260" y="270" width="112" height="64" />
+          <text class="title" x="270" y="290">CatalogAdapters</text>
+          <text class="sub" x="270" y="305">ADR 0010 ACLs</text>
+          <text class="sub" x="270" y="319">Score·Venue·Crest</text>
         </g>
 
-        <g class="node" id="node-catalog-svc">
-          <rect class="card" x="376" y="196" width="296" height="54" />
-          <text class="title" x="386" y="214">CatalogIngestionService</text>
-          <text class="sub" x="386" y="227">application · VenueKey · FixtureDiffer · parent-first</text>
-          <text class="badge badge-ok" x="386" y="241">@Transactional (single atomic batch per scoreboard)</text>
+        <!-- MODULE BOUNDARY 1 -->
+        <line x1="394" y1="106" x2="394" y2="344" stroke="var(--border, #cbd5e1)" stroke-width="1.2" stroke-dasharray="4 4" />
+        <text x="394" y="99" text-anchor="middle" class="zone-sub">ArchUnit</text>
+
+        <!-- 2. CATALOG MODULE -->
+        <rect class="zone-box" x="406" y="102" width="292" height="244" />
+        <text x="418" y="117" class="zone-label">catalog module</text>
+        <text x="524" y="117" class="zone-sub">com.footyplanner.catalog</text>
+
+        <!-- Row 2A: Public API Facades -->
+        <g class="node facade" id="node-catalog-ingest-api">
+          <rect class="card" x="416" y="130" width="132" height="40" />
+          <text class="title" x="424" y="147">CatalogIngestionApi</text>
+          <text class="sub" x="424" y="161">syncScoreboard()</text>
         </g>
 
+        <g class="node facade" id="node-catalog-enrich-api">
+          <rect class="card" x="556" y="130" width="132" height="40" />
+          <text class="title" x="564" y="147">CatalogEnrichmentApi</text>
+          <text class="sub" x="564" y="161">venues &amp; crests</text>
+        </g>
+
+        <!-- Row 2B: Catalog Application Services -->
+        <g class="node" id="node-catalog-ingest-svc">
+          <rect class="card" x="416" y="190" width="132" height="42" />
+          <text class="title" x="424" y="208">CatalogIngestionSvc</text>
+          <text class="sub" x="424" y="222">VenueKey · Differ</text>
+        </g>
+
+        <g class="node" id="node-catalog-enrich-svc">
+          <rect class="card" x="556" y="190" width="132" height="42" />
+          <text class="title" x="564" y="208">CatalogEnrichmentSvc</text>
+          <text class="sub" x="564" y="222">override-safe</text>
+        </g>
+
+        <!-- Row 2C: Catalog JDBC Repos -->
         <g class="node" id="node-catalog-repos">
-          <rect class="card" x="376" y="274" width="296" height="56" />
-          <text class="title" x="386" y="292">Catalog JDBC Repositories</text>
-          <text class="sub" x="386" y="305">infra · JdbcClient (ON CONFLICT upserts)</text>
-          <text class="sub" x="386" y="318">Competition · Team · Venue · Fixture · FixtureChange</text>
+          <rect class="card" x="416" y="270" width="272" height="64" />
+          <text class="title" x="426" y="290">Catalog JDBC Repositories (JdbcClient)</text>
+          <text class="sub" x="426" y="306">Competition · Team · Venue (PostGIS GiST)</text>
+          <text class="sub" x="426" y="320">VenueOverride · Fixture · FixtureChange</text>
         </g>
 
-        <!-- ==================== ROW 3: POSTGRESQL + POSTGIS ==================== -->
-        <text x="350" y="366" text-anchor="middle" class="zone-label">PostgreSQL 16 + PostGIS · Zero cross-schema FKs</text>
+        <!-- MODULE BOUNDARY 2 -->
+        <line x1="709" y1="106" x2="709" y2="344" stroke="var(--border, #cbd5e1)" stroke-width="1.2" stroke-dasharray="4 4" />
+
+        <!-- 3–5. PLANNED MODULES (PHASES 3–4) -->
+        <g class="node planned" id="node-planned">
+          <rect class="zone-box dashed" x="720" y="102" width="122" height="244" />
+          <text x="730" y="118" class="zone-label">planned (ph 3–4)</text>
+
+          <rect class="card" x="730" y="130" width="102" height="58" />
+          <text class="title" x="740" y="149">auth</text>
+          <text class="sub" x="740" y="163">Spring Security</text>
+          <text class="sub" x="740" y="176">JWT · JWKS</text>
+
+          <rect class="card" x="730" y="200" width="102" height="58" />
+          <text class="title" x="740" y="219">trips</text>
+          <text class="sub" x="740" y="233">RBAC · .ics</text>
+          <text class="sub" x="740" y="246">Clash · Optimizer</text>
+
+          <rect class="card" x="730" y="270" width="102" height="64" />
+          <text class="title" x="740" y="290">notifications</text>
+          <text class="sub" x="740" y="305">Watchlists · DLQ</text>
+          <text class="sub" x="740" y="319">Mailpit · Inbox</text>
+        </g>
+
+        <!-- ==================== TIER 3: DATA & STORAGE ==================== -->
+        <line class="tier-rule" x1="14" y1="370" x2="842" y2="370" />
 
         <g class="node db" id="node-db-ingest">
-          <rect class="card" x="16" y="376" width="320" height="78" />
-          <text class="title" x="28" y="396">Schema: ingest.*</text>
-          <text class="sub" x="28" y="412">• ingest.ingest_runs   (audit: running / ok / error)</text>
-          <text class="sub" x="28" y="426">• ingest.ingest_queue  (per competition + year_month)</text>
-          <text class="sub" x="28" y="442">Owned exclusively by ingest module</text>
+          <rect class="card" x="14" y="388" width="198" height="62" />
+          <text class="title" x="24" y="407">PostgreSQL: ingest.*</text>
+          <text class="sub" x="24" y="423">ingest_runs (V4) · queue</text>
+          <text class="sub" x="24" y="437">Owned exclusively by ingest</text>
+        </g>
+
+        <g class="node db" id="node-minio">
+          <rect class="card" x="220" y="388" width="162" height="62" />
+          <text class="title" x="230" y="407">MinIO / S3 Storage</text>
+          <text class="sub" x="230" y="423">footyplanner-crests</text>
+          <text class="sub" x="230" y="437">teams/ · competitions/</text>
         </g>
 
         <g class="node db" id="node-db-catalog">
-          <rect class="card" x="364" y="376" width="320" height="78" />
-          <text class="title" x="376" y="396">Schema: catalog.*</text>
-          <text class="sub" x="376" y="412">• competitions · teams · venues (PostGIS GiST)</text>
-          <text class="sub" x="376" y="426">• venue_overrides · fixtures · fixture_changes</text>
-          <text class="sub" x="376" y="442">Owned exclusively by catalog module</text>
+          <rect class="card" x="406" y="388" width="292" height="62" />
+          <text class="title" x="418" y="407">PostgreSQL + PostGIS: catalog.*</text>
+          <text class="sub" x="418" y="423">competitions · teams · venues (GiST)</text>
+          <text class="sub" x="418" y="437">venue_overrides · fixtures · changes</text>
+        </g>
+
+        <g class="node planned" id="node-db-planned">
+          <rect class="card" x="720" y="388" width="122" height="62" />
+          <text class="title" x="730" y="407">PG Schemas</text>
+          <text class="sub" x="730" y="423">auth · trips</text>
+          <text class="sub" x="730" y="437">notifications (V1)</text>
         </g>
 
         <!-- ==================== CONNECTOR ARROWS ==================== -->
-        <!-- ESPN -> EspnScoreboardClient -->
-        <path id="edge-espn-fetch" class="edge" d="M 99 68 L 99 122" marker-end="url(#arrow-muted)" />
+        <!-- External -> Clients -->
+        <path id="edge-espn-fetch" class="edge" d="M 73 66 L 73 130" marker-end="url(#arrow-muted)" />
+        <path id="edge-photon-fetch" class="edge" d="M 198 66 L 198 130" marker-end="url(#arrow-muted)" />
+        <path id="edge-crest-fetch" class="edge" d="M 316 66 L 316 130" marker-end="url(#arrow-muted)" />
 
-        <!-- Photon -> PhotonGeocoderClient -->
-        <path id="edge-photon-fetch" class="edge" d="M 260 68 L 260 122" marker-end="url(#arrow-muted)" />
+        <!-- Clients -> Services -->
+        <path id="edge-espn-to-svc" class="edge" d="M 80 170 L 80 190" marker-end="url(#arrow-muted)" />
+        <path id="edge-photon-to-svc" class="edge" d="M 198 170 L 198 190" marker-end="url(#arrow-muted)" />
+        <path id="edge-crest-to-svc" class="edge" d="M 316 170 L 316 190" marker-end="url(#arrow-muted)" />
 
-        <!-- EspnScoreboardClient -> ScoreboardIngestionService -->
-        <path id="edge-client-to-svc" class="edge" d="M 99 172 L 99 196" marker-end="url(#arrow-muted)" />
+        <!-- Services -> JdbcIngestRunRepo -->
+        <path id="edge-ingest-to-runrepo" class="edge" d="M 80 232 L 80 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-geocode-to-runrepo" class="edge" d="M 174 232 L 174 261 L 92 261 L 92 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-crest-to-runrepo" class="edge" d="M 290 232 L 290 261 L 104 261 L 104 270" marker-end="url(#arrow-muted)" />
 
-        <!-- ScoreboardIngestionService -> JdbcIngestRunRepo -->
-        <path id="edge-svc-to-runrepo" class="edge" d="M 99 250 L 99 274" marker-end="url(#arrow-muted)" />
+        <!-- CrestSyncService -> S3CrestStorageAdapter -> MinIO -->
+        <path id="edge-crest-to-s3" class="edge" d="M 304 232 L 304 264 L 198 264 L 198 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-s3-to-minio" class="edge" d="M 198 334 L 198 355 L 301 355 L 301 388" marker-end="url(#arrow-muted)" />
+
+        <!-- Services -> Catalog Adapters -->
+        <path id="edge-ingest-to-adapters" class="edge" d="M 102 232 L 102 257 L 298 257 L 298 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-geocode-to-adapters" class="edge" d="M 218 232 L 218 257 L 316 257 L 316 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-crest-to-adapters" class="edge" d="M 332 232 L 332 270" marker-end="url(#arrow-muted)" />
 
         <!-- JdbcIngestRunRepo -> ingest.* DB -->
-        <path id="edge-runrepo-to-db" class="edge" d="M 99 330 L 99 376" marker-end="url(#arrow-muted)" />
+        <path id="edge-runrepo-to-db" class="edge" d="M 80 334 L 80 388" marker-end="url(#arrow-muted)" />
 
-        <!-- ScoreboardIngestionService -> InProcessSyncAdapter -->
-        <path id="edge-svc-to-adapter" class="edge" d="M 253 250 L 253 274" marker-end="url(#arrow-muted)" />
+        <!-- Cross-Module Boundary: Catalog Adapters -> catalog.api -->
+        <path id="edge-adapters-to-ingest-api" class="edge" d="M 372 296 L 394 296 L 394 150 L 416 150" marker-end="url(#arrow-muted)" />
+        <path id="edge-adapters-to-enrich-api" class="edge" d="M 372 314 L 399 314 L 399 123 L 622 123 L 622 130" marker-end="url(#arrow-muted)" />
 
-        <!-- InProcessSyncAdapter -> CatalogIngestionApi (cross-module boundary!) -->
-        <path id="edge-adapter-to-api" class="edge" d="M 324 302 L 350 302 L 350 146 L 376 146" marker-end="url(#arrow-muted)" />
+        <!-- Catalog API -> Catalog Services -->
+        <path id="edge-ingest-api-to-svc" class="edge" d="M 482 170 L 482 190" marker-end="url(#arrow-muted)" />
+        <path id="edge-enrich-api-to-svc" class="edge" d="M 622 170 L 622 190" marker-end="url(#arrow-muted)" />
 
-        <!-- CatalogIngestionApi -> CatalogIngestionService -->
-        <path id="edge-api-to-catsvc" class="edge" d="M 524 170 L 524 196" marker-end="url(#arrow-muted)" />
+        <!-- Catalog Services -> Catalog Repos -> catalog.* DB -->
+        <path id="edge-ingest-svc-to-repos" class="edge" d="M 482 232 L 482 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-enrich-svc-to-repos" class="edge" d="M 622 232 L 622 270" marker-end="url(#arrow-muted)" />
+        <path id="edge-repos-to-db" class="edge" d="M 552 334 L 552 388" marker-end="url(#arrow-muted)" />
 
-        <!-- CatalogIngestionService -> Catalog JDBC Repos -->
-        <path id="edge-catsvc-to-repos" class="edge" d="M 524 250 L 524 274" marker-end="url(#arrow-muted)" />
+        <!-- Tier key pills & transaction callout pills (rendered above routing lines for crisp legibility) -->
+        <rect class="tier-pill code" x="14" y="77" width="136" height="17" />
+        <circle cx="24" cy="85.5" r="3.2" fill="var(--primary, #3b82f6)" />
+        <text x="33" y="88.5" class="tier-title">Application Code</text>
+        <rect x="156" y="78" width="286" height="15" rx="4" fill="var(--card, #f8fafc)" />
+        <text x="160" y="88.5" class="zone-sub">Java 21 · Spring Boot 3 Modular Monolith (5 modules)</text>
 
-        <!-- Catalog JDBC Repos -> catalog.* DB -->
-        <path id="edge-repos-to-db" class="edge" d="M 524 330 L 524 376" marker-end="url(#arrow-muted)" />
+        <rect class="tier-pill data" x="14" y="361" width="124" height="17" />
+        <circle cx="24" cy="369.5" r="3.2" fill="var(--success, #16a34a)" />
+        <text x="33" y="372.5" class="tier-title">Data &amp; Storage</text>
+        <rect x="144" y="362" width="332" height="15" rx="4" fill="var(--card, #f8fafc)" />
+        <text x="148" y="372.5" class="zone-sub">PostgreSQL 16 + PostGIS · MinIO / S3 · Zero Cross-Schema FKs</text>
 
-        <!-- PhotonGeocoderClient -> Catalog API (planned boundary via catalog.api, never direct to repos) -->
-        <path id="edge-photon-to-venues" class="edge" d="M 324 147 L 376 147" stroke-dasharray="3 3" opacity="0.5" marker-end="url(#arrow-muted)" />
+        <rect x="44" y="241" width="308" height="15" rx="7.5" fill="var(--secondary, #f1f5f9)" stroke="var(--warning, #d97706)" stroke-opacity="0.38" stroke-width="0.9" />
+        <text x="198" y="251" text-anchor="middle" class="tx-banner">NO @Transactional during HTTP / S3 I/O</text>
+
+        <rect x="435" y="241" width="234" height="15" rx="7.5" fill="var(--secondary, #f1f5f9)" stroke="var(--success, #16a34a)" stroke-opacity="0.38" stroke-width="0.9" />
+        <text x="552" y="251" text-anchor="middle" class="tx-banner ok">@Transactional — atomic catalog writes</text>
 
         <!-- ==================== STEP NUMBER BADGES ==================== -->
-        <g class="step-badge-g" id="badge-1" transform="translate(83, 353)">
-          <circle class="step-badge-circle" r="9.5" />
+        <g class="step-badge-g" id="badge-1" transform="translate(64, 355)">
+          <circle class="step-badge-circle" r="9" />
           <text class="step-badge-text">1</text>
         </g>
-        <g class="step-badge-g" id="badge-2" transform="translate(83, 95)">
-          <circle class="step-badge-circle" r="9.5" />
+        <g class="step-badge-g" id="badge-2" transform="translate(57, 108)">
+          <circle class="step-badge-circle" r="9" />
           <text class="step-badge-text">2</text>
         </g>
-        <g class="step-badge-g" id="badge-3" transform="translate(350, 224)">
-          <circle class="step-badge-circle" r="9.5" />
+        <g class="step-badge-g" id="badge-3" transform="translate(394, 220)">
+          <circle class="step-badge-circle" r="9" />
           <text class="step-badge-text">3</text>
         </g>
-        <g class="step-badge-g" id="badge-4" transform="translate(508, 353)">
-          <circle class="step-badge-circle" r="9.5" />
+        <g class="step-badge-g" id="badge-4" transform="translate(536, 355)">
+          <circle class="step-badge-circle" r="9" />
           <text class="step-badge-text">4</text>
         </g>
-        <g class="step-badge-g" id="badge-5" transform="translate(115, 353)">
-          <circle class="step-badge-circle success" r="9.5" />
+        <g class="step-badge-g" id="badge-5" transform="translate(96, 355)">
+          <circle class="step-badge-circle success" r="9" />
           <text class="step-badge-text">5</text>
         </g>
-        <g class="step-badge-g" id="badge-p1" transform="translate(244, 95)">
-          <circle class="step-badge-circle" r="9.5" />
-          <text class="step-badge-text">1</text>
-        </g>
-        <g class="step-badge-g" id="badge-p2" transform="translate(508, 353)">
-          <circle class="step-badge-circle success" r="9.5" />
+        <g class="step-badge-g" id="badge-g2" transform="translate(182, 108)">
+          <circle class="step-badge-circle" r="9" />
           <text class="step-badge-text">2</text>
+        </g>
+        <g class="step-badge-g" id="badge-c2" transform="translate(300, 108)">
+          <circle class="step-badge-circle" r="9" />
+          <text class="step-badge-text">2</text>
+        </g>
+        <g class="step-badge-g" id="badge-c3" transform="translate(285, 355)">
+          <circle class="step-badge-circle success" r="9" />
+          <text class="step-badge-text">3</text>
         </g>
       </svg>
     </div>
@@ -618,19 +792,23 @@
     <!-- Flow Inspector & Step-through Controls -->
     <div class="inspector" id="inspector">
       <div class="inspector-head">
-        <div class="inspector-title" id="inspector-title">Modular Monolith Overview</div>
+        <div class="inspector-title" id="inspector-title">Modular Monolith Overview (Phase 1b Complete)</div>
       </div>
       <p class="inspector-desc" id="inspector-desc">
-        Click any feature flow above to highlight how data moves across external APIs, ArchUnit module boundaries, and PostgreSQL schemas.
+        Click any feature flow above to trace how data moves across external upstreams, ArchUnit boundaries, MinIO/S3, and PostgreSQL + PostGIS.
       </p>
       <div class="overview-cards" id="overview-cards">
         <div class="overview-card">
-          <strong>Strict Module Boundaries</strong>
-          ArchUnit enforces that <code>ingest</code> can only call <code>catalog.api</code> — never its domain, application, or JDBC repositories.
+          <strong>Strict ArchUnit Boundaries (ADR 0007, 0010)</strong>
+          <code>ingest</code> crosses into <code>catalog.api</code> only via narrow ports (<code>ScoreboardCatalogPort</code>, <code>VenueCatalogPort</code>, <code>CrestCatalogPort</code>).
         </div>
         <div class="overview-card">
-          <strong>Module-Owned Transactions</strong>
-          <code>ingest</code> holds no DB transaction during HTTP I/O; <code>catalog</code> commits or rolls back each scoreboard batch atomically.
+          <strong>Decoupled Enrichment Jobs (ADR 0008)</strong>
+          Scoreboard sync, Photon geocoding, and MinIO crest sync run as separate bounded services with independent <code>ingest_runs</code> rows.
+        </div>
+        <div class="overview-card">
+          <strong>S3 Crests &amp; Offline E2E (ADR 0009)</strong>
+          Crests upload to MinIO via AWS SDK v2; full pipeline verified offline with Testcontainers (Postgres + MinIO) + WireMock.
         </div>
       </div>
       <div class="step-pills" id="step-pills" style="display:none;"></div>
@@ -640,31 +818,41 @@
 
   <script>
     const ALL_NODES = [
-      "node-espn", "node-photon", "node-planned",
-      "node-espn-client", "node-photon-client", "node-ingest-svc",
-      "node-ingest-repo", "node-sync-adapter",
-      "node-catalog-api", "node-catalog-svc", "node-catalog-repos",
-      "node-db-ingest", "node-db-catalog"
+      "node-espn", "node-photon", "node-espn-cdn", "node-api-edge", "node-planned", "node-db-planned",
+      "node-espn-client", "node-photon-client", "node-crest-dl",
+      "node-ingest-svc", "node-geocode-svc", "node-crest-svc",
+      "node-ingest-repo", "node-s3-adapter", "node-catalog-adapters",
+      "node-catalog-ingest-api", "node-catalog-enrich-api",
+      "node-catalog-ingest-svc", "node-catalog-enrich-svc", "node-catalog-repos",
+      "node-db-ingest", "node-minio", "node-db-catalog"
     ];
 
     const ALL_EDGES = [
-      "edge-espn-fetch", "edge-photon-fetch", "edge-client-to-svc",
-      "edge-svc-to-runrepo", "edge-runrepo-to-db", "edge-svc-to-adapter",
-      "edge-adapter-to-api", "edge-api-to-catsvc", "edge-catsvc-to-repos",
-      "edge-repos-to-db", "edge-photon-to-venues"
+      "edge-espn-fetch", "edge-photon-fetch", "edge-crest-fetch",
+      "edge-espn-to-svc", "edge-photon-to-svc", "edge-crest-to-svc",
+      "edge-ingest-to-runrepo", "edge-geocode-to-runrepo", "edge-crest-to-runrepo",
+      "edge-crest-to-s3", "edge-s3-to-minio",
+      "edge-ingest-to-adapters", "edge-geocode-to-adapters", "edge-crest-to-adapters",
+      "edge-runrepo-to-db",
+      "edge-adapters-to-ingest-api", "edge-adapters-to-enrich-api",
+      "edge-ingest-api-to-svc", "edge-enrich-api-to-svc",
+      "edge-ingest-svc-to-repos", "edge-enrich-svc-to-repos", "edge-repos-to-db"
     ];
 
-    const ALL_BADGES = ["badge-1", "badge-2", "badge-3", "badge-4", "badge-5", "badge-p1", "badge-p2"];
+    const ALL_BADGES = [
+      "badge-1", "badge-2", "badge-3", "badge-4", "badge-5",
+      "badge-g2", "badge-c2", "badge-c3"
+    ];
 
     const FLOWS = {
       overview: {
-        title: "Modular Monolith Overview",
-        desc: "Pragmatic Clean modules enforced by ArchUnit (ADRs 0003 & 0005). Modules only talk through public api facades and own separate Postgres schemas so they can split into microservices in Phase 5.",
+        title: "Modular Monolith Overview (Phase 1b Complete)",
+        desc: "5-module Pragmatic Clean monolith enforced by ArchUnit (ADRs 0003, 0005, 0007–0010): ingest and catalog are built, while auth, trips, and notifications are isolated for Phases 3–4.",
         steps: []
       },
       espn: {
         title: "ESPN Scoreboard Ingestion (Happy Path)",
-        desc: "End-to-end path from ESPN's HTTP API through ingest orchestration, across the catalog.api boundary, into PostgreSQL.",
+        desc: "End-to-end path from ESPN's HTTP API through ScoreboardIngestionService, across ScoreboardCatalogAdapter → CatalogIngestionApi, into PostgreSQL.",
         full: {
           nodes: {
             "node-espn": "hl-primary",
@@ -672,21 +860,21 @@
             "node-ingest-svc": "hl-primary",
             "node-ingest-repo": "hl-success",
             "node-db-ingest": "hl-success",
-            "node-sync-adapter": "hl-primary",
-            "node-catalog-api": "hl-primary",
-            "node-catalog-svc": "hl-success",
+            "node-catalog-adapters": "hl-primary",
+            "node-catalog-ingest-api": "hl-primary",
+            "node-catalog-ingest-svc": "hl-success",
             "node-catalog-repos": "hl-success",
             "node-db-catalog": "hl-success"
           },
           edges: {
             "edge-espn-fetch": "active-flow",
-            "edge-client-to-svc": "active-flow",
-            "edge-svc-to-runrepo": "active-success",
+            "edge-espn-to-svc": "active-flow",
+            "edge-ingest-to-runrepo": "active-success",
             "edge-runrepo-to-db": "active-success",
-            "edge-svc-to-adapter": "active-flow",
-            "edge-adapter-to-api": "active-flow",
-            "edge-api-to-catsvc": "active-success",
-            "edge-catsvc-to-repos": "active-success",
+            "edge-ingest-to-adapters": "active-flow",
+            "edge-adapters-to-ingest-api": "active-flow",
+            "edge-ingest-api-to-svc": "active-success",
+            "edge-ingest-svc-to-repos": "active-success",
             "edge-repos-to-db": "active-success"
           },
           badges: [
@@ -707,102 +895,202 @@
             label: "1. Start Audit Run",
             detail: "<code>ScoreboardIngestionService</code> validates inputs, formats target <code>slug:from..to</code>, and inserts a <code>running</code> row in <code>ingest.ingest_runs</code> via <code>JdbcIngestRunRepository</code>.",
             nodes: { "node-ingest-svc": "hl-primary", "node-ingest-repo": "hl-primary", "node-db-ingest": "hl-primary" },
-            edges: { "edge-svc-to-runrepo": "active-flow", "edge-runrepo-to-db": "active-flow" },
+            edges: { "edge-ingest-to-runrepo": "active-flow", "edge-runrepo-to-db": "active-flow" },
             badges: [{ id: "badge-1", kind: "" }]
           },
           {
             label: "2. Fetch ESPN JSON",
-            detail: "<code>EspnScoreboardClient</code> calls ESPN over HTTP (<code>RestClient</code>) and parses JSON into an immutable <code>FetchedScoreboard</code>. Because <code>ScoreboardIngestionService</code> is NOT <code>@Transactional</code>, zero HikariCP connections are held during HTTP I/O.",
+            detail: "<code>EspnScoreboardClient</code> calls ESPN over HTTP (<code>RestClient</code>) and parses JSON into an immutable <code>FetchedScoreboard</code>. Zero HikariCP connections are held during HTTP I/O.",
             nodes: { "node-espn": "hl-primary", "node-espn-client": "hl-primary", "node-ingest-svc": "hl-primary" },
-            edges: { "edge-espn-fetch": "active-flow", "edge-client-to-svc": "active-flow" },
+            edges: { "edge-espn-fetch": "active-flow", "edge-espn-to-svc": "active-flow" },
             badges: [{ id: "badge-2", kind: "" }]
           },
           {
             label: "3. Cross Module Boundary",
-            detail: "<code>ScoreboardIngestionService</code> calls outbound port <code>CatalogSyncPort</code>. <code>InProcessCatalogSyncAdapter</code> (Anti-Corruption Layer) maps to <code>SyncScoreboardCommand</code> and calls <code>catalog.api.CatalogIngestionApi</code>.",
-            nodes: { "node-ingest-svc": "hl-primary", "node-sync-adapter": "hl-primary", "node-catalog-api": "hl-primary" },
-            edges: { "edge-svc-to-adapter": "active-flow", "edge-adapter-to-api": "active-flow" },
+            detail: "<code>ScoreboardIngestionService</code> calls outbound port <code>ScoreboardCatalogPort</code>. <code>ScoreboardCatalogAdapter</code> (ADR 0010 ACL) maps to <code>SyncScoreboardCommand</code> and invokes <code>CatalogIngestionApi</code>.",
+            nodes: { "node-ingest-svc": "hl-primary", "node-catalog-adapters": "hl-primary", "node-catalog-ingest-api": "hl-primary" },
+            edges: { "edge-ingest-to-adapters": "active-flow", "edge-adapters-to-ingest-api": "active-flow" },
             badges: [{ id: "badge-3", kind: "" }]
           },
           {
             label: "4. Atomic Catalog Upsert & Diff",
-            detail: "<code>CatalogIngestionService.syncScoreboard</code> opens one <code>@Transactional</code> batch: verifies <code>competitions</code>, deduplicates &amp; upserts <code>teams</code> &amp; <code>venues</code> (deriving <code>VenueKey</code>), runs <code>FixtureDiffer</code>, upserts <code>fixtures</code>, and appends <code>fixture_changes</code> in <code>catalog.*</code>.",
-            nodes: { "node-catalog-api": "hl-primary", "node-catalog-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
-            edges: { "edge-api-to-catsvc": "active-success", "edge-catsvc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
+            detail: "<code>CatalogIngestionService.syncScoreboard</code> opens one <code>@Transactional</code> batch: verifies <code>competitions</code>, upserts <code>teams</code> &amp; <code>venues</code> (deriving <code>VenueKey</code>), runs <code>FixtureDiffer</code>, upserts <code>fixtures</code>, and appends <code>fixture_changes</code>.",
+            nodes: { "node-catalog-ingest-api": "hl-primary", "node-catalog-ingest-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
+            edges: { "edge-ingest-api-to-svc": "active-success", "edge-ingest-svc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
             badges: [{ id: "badge-4", kind: "success" }]
           },
           {
             label: "5. Finish Audit Run",
-            detail: "<code>CatalogIngestionApi</code> returns <code>SyncScoreboardResult(fixturesUpserted, changesDetected)</code>. <code>ScoreboardIngestionService</code> updates <code>ingest.ingest_runs</code> to <code>status = 'ok'</code> with the counts.",
+            detail: "<code>CatalogIngestionApi</code> returns <code>SyncScoreboardResult(fixturesUpserted, changesDetected)</code>. <code>ScoreboardIngestionService</code> updates <code>ingest.ingest_runs</code> to <code>status = 'ok'</code>.",
             nodes: { "node-ingest-svc": "hl-success", "node-ingest-repo": "hl-success", "node-db-ingest": "hl-success" },
-            edges: { "edge-svc-to-runrepo": "active-success", "edge-runrepo-to-db": "active-success" },
+            edges: { "edge-ingest-to-runrepo": "active-success", "edge-runrepo-to-db": "active-success" },
             badges: [{ id: "badge-5", kind: "success" }]
           }
         ]
       },
       photon: {
-        title: "Photon Venue Geocoding (Client Built · Sync via catalog.api)",
-        desc: "PhotonGeocoderClient only fetches coordinates from Photon; it NEVER writes to catalog.* directly. Any venue update must cross the ArchUnit boundary through catalog.api.",
+        title: "Decoupled Venue Geocoding (ADR 0008)",
+        desc: "VenueGeocodingService drains venues with lat IS NULL in bounded batches, querying Photon outside any DB transaction and writing override-safe PostGIS coordinates via CatalogEnrichmentApi.",
         full: {
           nodes: {
             "node-photon": "hl-primary",
             "node-photon-client": "hl-primary",
-            "node-catalog-api": "hl-primary",
-            "node-catalog-svc": "hl-success",
+            "node-geocode-svc": "hl-primary",
+            "node-ingest-repo": "hl-success",
+            "node-db-ingest": "hl-success",
+            "node-catalog-adapters": "hl-primary",
+            "node-catalog-enrich-api": "hl-primary",
+            "node-catalog-enrich-svc": "hl-success",
             "node-catalog-repos": "hl-success",
             "node-db-catalog": "hl-success"
           },
           edges: {
             "edge-photon-fetch": "active-flow",
-            "edge-photon-to-venues": "active-flow",
-            "edge-api-to-catsvc": "active-success",
-            "edge-catsvc-to-repos": "active-success",
+            "edge-photon-to-svc": "active-flow",
+            "edge-geocode-to-runrepo": "active-success",
+            "edge-runrepo-to-db": "active-success",
+            "edge-geocode-to-adapters": "active-flow",
+            "edge-adapters-to-enrich-api": "active-flow",
+            "edge-enrich-api-to-svc": "active-success",
+            "edge-enrich-svc-to-repos": "active-success",
             "edge-repos-to-db": "active-success"
           },
           badges: [
-            { id: "badge-p1", kind: "" },
-            { id: "badge-p2", kind: "success" }
+            { id: "badge-1", kind: "" },
+            { id: "badge-g2", kind: "" },
+            { id: "badge-4", kind: "success" },
+            { id: "badge-5", kind: "success" }
           ]
         },
         steps: [
           {
             label: "All Steps",
-            detail: "<code>PhotonGeocoderClient</code> (built in 1b.1) fetches GeoJSON from Photon and returns a <code>GeocodeResult</code>. Just like ESPN ingestion, persisting those coordinates must cross the module boundary via <code>catalog.api</code> into <code>catalog</code>'s service &amp; <code>JdbcVenueRepository</code> — never directly from <code>ingest</code> to <code>catalog.*</code>.",
+            detail: "Independent bounded batch job (<code>run_type = 'geocode'</code>): queries pending venues via <code>VenueCatalogPort</code>, geocodes via Photon, and writes override-safe coordinates via <code>CatalogEnrichmentApi</code>.",
             useFull: true
           },
           {
-            label: "1. Query Photon API (Built)",
-            detail: "<code>PhotonGeocoderClient</code> sends the venue query to Photon via <code>RestClient</code>, picks the best GeoJSON feature, and returns an in-memory <code>GeocodeResult(lat, lng, precision)</code>. No database access happens here.",
-            nodes: { "node-photon": "hl-primary", "node-photon-client": "hl-primary" },
-            edges: { "edge-photon-fetch": "active-flow" },
-            badges: [{ id: "badge-p1", kind: "" }]
+            label: "1. Start Run & Fetch Pending",
+            detail: "<code>VenueGeocodingService</code> starts a <code>'geocode'</code> audit row in <code>ingest.ingest_runs</code> and fetches up to <code>batch-size</code> pending venues (<code>lat IS NULL</code>, ordered by <code>geocode_attempts ASC</code>) via <code>VenueCatalogAdapter → CatalogEnrichmentApi</code>.",
+            nodes: { "node-geocode-svc": "hl-primary", "node-ingest-repo": "hl-primary", "node-db-ingest": "hl-primary", "node-catalog-adapters": "hl-primary", "node-catalog-enrich-api": "hl-primary" },
+            edges: { "edge-geocode-to-runrepo": "active-flow", "edge-runrepo-to-db": "active-flow", "edge-geocode-to-adapters": "active-flow", "edge-adapters-to-enrich-api": "active-flow" },
+            badges: [{ id: "badge-1", kind: "" }]
           },
           {
-            label: "2. Persist via catalog.api → PostGIS",
-            detail: "To store coordinates, <code>ingest</code> must pass them through <code>catalog.api</code> (same ADR 0007 pattern as ESPN). Inside <code>catalog</code>, <code>JdbcVenueRepository.upsert</code> respects <code>catalog.venue_overrides</code> first and lets Postgres compute the <code>GiST</code>-indexed <code>location</code> column.",
-            nodes: { "node-catalog-api": "hl-primary", "node-catalog-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
-            edges: { "edge-photon-to-venues": "active-flow", "edge-api-to-catsvc": "active-success", "edge-catsvc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
-            badges: [{ id: "badge-p2", kind: "success" }]
+            label: "2. Query Photon API",
+            detail: "For each pending venue, <code>PhotonGeocoderClient</code> queries Photon over HTTP (<code>RestClient</code>) with zero DB transactions open. Empty matches increment <code>geocode_attempts</code> and continue; <code>429</code>/<code>5xx</code>/timeouts abort the batch early.",
+            nodes: { "node-photon": "hl-primary", "node-photon-client": "hl-primary", "node-geocode-svc": "hl-primary" },
+            edges: { "edge-photon-fetch": "active-flow", "edge-photon-to-svc": "active-flow" },
+            badges: [{ id: "badge-g2", kind: "" }]
+          },
+          {
+            label: "3. Override-Safe PostGIS Write",
+            detail: "<code>VenueCatalogAdapter</code> calls <code>CatalogEnrichmentApi.recordVenueGeocode()</code>. Inside <code>catalog</code>, <code>JdbcVenueRepository</code> updates only when <code>source IS NULL OR source &lt;&gt; 'override'</code> and Postgres updates the <code>GiST</code>-indexed <code>location</code> column.",
+            nodes: { "node-catalog-adapters": "hl-primary", "node-catalog-enrich-api": "hl-primary", "node-catalog-enrich-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success" },
+            edges: { "edge-adapters-to-enrich-api": "active-flow", "edge-enrich-api-to-svc": "active-success", "edge-enrich-svc-to-repos": "active-success", "edge-repos-to-db": "active-success" },
+            badges: [{ id: "badge-4", kind: "success" }]
+          },
+          {
+            label: "4. Finish Audit Run",
+            detail: "<code>VenueGeocodingService</code> finishes <code>ingest.ingest_runs</code> with <code>status = 'ok'</code> (or <code>'error'</code> on systemic upstream outage, preserving counts completed before aborting).",
+            nodes: { "node-geocode-svc": "hl-success", "node-ingest-repo": "hl-success", "node-db-ingest": "hl-success" },
+            edges: { "edge-geocode-to-runrepo": "active-success", "edge-runrepo-to-db": "active-success" },
+            badges: [{ id: "badge-5", kind: "success" }]
+          }
+        ]
+      },
+      crests: {
+        title: "Decoupled Crest Sync to MinIO / S3 (ADRs 0008–0009)",
+        desc: "CrestSyncService downloads team & competition crests from ESPN's CDN, validates MIME type & size, uploads to MinIO via AWS SDK v2, and persists deterministic relative crest_keys.",
+        full: {
+          nodes: {
+            "node-espn-cdn": "hl-primary",
+            "node-crest-dl": "hl-primary",
+            "node-crest-svc": "hl-primary",
+            "node-s3-adapter": "hl-success",
+            "node-minio": "hl-success",
+            "node-ingest-repo": "hl-success",
+            "node-db-ingest": "hl-success",
+            "node-catalog-adapters": "hl-primary",
+            "node-catalog-enrich-api": "hl-primary",
+            "node-catalog-enrich-svc": "hl-success",
+            "node-catalog-repos": "hl-success",
+            "node-db-catalog": "hl-success"
+          },
+          edges: {
+            "edge-crest-fetch": "active-flow",
+            "edge-crest-to-svc": "active-flow",
+            "edge-crest-to-s3": "active-success",
+            "edge-s3-to-minio": "active-success",
+            "edge-crest-to-runrepo": "active-success",
+            "edge-runrepo-to-db": "active-success",
+            "edge-crest-to-adapters": "active-flow",
+            "edge-adapters-to-enrich-api": "active-flow",
+            "edge-enrich-api-to-svc": "active-success",
+            "edge-enrich-svc-to-repos": "active-success",
+            "edge-repos-to-db": "active-success"
+          },
+          badges: [
+            { id: "badge-1", kind: "" },
+            { id: "badge-c2", kind: "" },
+            { id: "badge-c3", kind: "success" },
+            { id: "badge-4", kind: "success" }
+          ]
+        },
+        steps: [
+          {
+            label: "All Steps",
+            detail: "Bounded batch job (<code>run_type = 'crest_sync'</code>): fetches pending teams &amp; competitions, downloads &amp; validates images, puts objects into MinIO, and saves relative <code>crest_key</code> values in <code>catalog.*</code>.",
+            useFull: true
+          },
+          {
+            label: "1. Start Run & Fetch Pending",
+            detail: "<code>CrestSyncService</code> starts a <code>'crest_sync'</code> row in <code>ingest.ingest_runs</code> and queries pending <code>teams</code> &amp; <code>competitions</code> (<code>crest_key IS NULL</code>, <code>crest_attempts &lt; max</code>) via <code>CrestCatalogAdapter → CatalogEnrichmentApi</code>.",
+            nodes: { "node-crest-svc": "hl-primary", "node-ingest-repo": "hl-primary", "node-db-ingest": "hl-primary", "node-catalog-adapters": "hl-primary", "node-catalog-enrich-api": "hl-primary" },
+            edges: { "edge-crest-to-runrepo": "active-flow", "edge-runrepo-to-db": "active-flow", "edge-crest-to-adapters": "active-flow", "edge-adapters-to-enrich-api": "active-flow" },
+            badges: [{ id: "badge-1", kind: "" }]
+          },
+          {
+            label: "2. Download & Validate Asset",
+            detail: "<code>EspnCrestDownloader</code> fetches the image from ESPN CDN, enforcing the MIME allowlist (<code>png</code>, <code>webp</code>, <code>jpeg</code>, <code>svg+xml</code>) and max size (<code>2 MiB</code>). Bad assets/404s increment <code>crest_attempts</code> and skip.",
+            nodes: { "node-espn-cdn": "hl-primary", "node-crest-dl": "hl-primary", "node-crest-svc": "hl-primary" },
+            edges: { "edge-crest-fetch": "active-flow", "edge-crest-to-svc": "active-flow" },
+            badges: [{ id: "badge-c2", kind: "" }]
+          },
+          {
+            label: "3. Upload to MinIO / S3",
+            detail: "<code>S3CrestStorageAdapter</code> (AWS SDK v2 + <code>url-connection-client</code>) uploads bytes to <code>footyplanner-crests</code> under <code>teams/{espnId}.{ext}</code> or <code>competitions/{slug}.{ext}</code> with <code>Cache-Control: public, max-age=604800</code>.",
+            nodes: { "node-crest-svc": "hl-primary", "node-s3-adapter": "hl-success", "node-minio": "hl-success" },
+            edges: { "edge-crest-to-s3": "active-success", "edge-s3-to-minio": "active-success" },
+            badges: [{ id: "badge-c3", kind: "success" }]
+          },
+          {
+            label: "4. Persist crest_key & Finish",
+            detail: "<code>CrestCatalogAdapter</code> calls <code>CatalogEnrichmentApi.recordCrestSynced()</code> to persist only the relative <code>crest_key</code> in <code>catalog.*</code>, then <code>CrestSyncService</code> marks the audit run <code>ok</code>.",
+            nodes: { "node-catalog-adapters": "hl-primary", "node-catalog-enrich-api": "hl-primary", "node-catalog-enrich-svc": "hl-success", "node-catalog-repos": "hl-success", "node-db-catalog": "hl-success", "node-ingest-repo": "hl-success", "node-db-ingest": "hl-success" },
+            edges: { "edge-adapters-to-enrich-api": "active-flow", "edge-enrich-api-to-svc": "active-success", "edge-enrich-svc-to-repos": "active-success", "edge-repos-to-db": "active-success", "edge-crest-to-runrepo": "active-success", "edge-runrepo-to-db": "active-success" },
+            badges: [{ id: "badge-4", kind: "success" }]
           }
         ]
       },
       rollback: {
-        title: "Mid-Batch Failure & Rollback (ADR 0007)",
-        desc: "Why ingest and catalog own separate transactions: if Postgres fails mid-batch in catalog, catalog.* rolls back completely while ingest.ingest_runs still records status = 'error'.",
+        title: "Failure Isolation, Rollback & Systemic Abort (ADRs 0007–0008)",
+        desc: "Module-owned transactions guarantee atomic catalog rollbacks while audit errors survive in ingest.ingest_runs; enrichment jobs separate item-level skips from systemic outages.",
         danger: true,
         full: {
           nodes: {
             "node-ingest-svc": "hl-warning",
+            "node-geocode-svc": "hl-warning",
+            "node-crest-svc": "hl-warning",
             "node-ingest-repo": "hl-warning",
             "node-db-ingest": "hl-warning",
-            "node-catalog-svc": "hl-danger",
+            "node-catalog-ingest-svc": "hl-danger",
             "node-catalog-repos": "hl-danger",
             "node-db-catalog": "hl-danger"
           },
           edges: {
-            "edge-catsvc-to-repos": "active-danger",
+            "edge-ingest-svc-to-repos": "active-danger",
             "edge-repos-to-db": "active-danger",
-            "edge-svc-to-runrepo": "active-warning",
+            "edge-ingest-to-runrepo": "active-warning",
             "edge-runrepo-to-db": "active-warning"
           },
           badges: [
@@ -813,22 +1101,29 @@
         steps: [
           {
             label: "All Steps",
-            detail: "A mid-batch error in <code>CatalogIngestionService</code> triggers Spring's <code>@Transactional</code> rollback on all <code>catalog.*</code> writes, then bubbles out to <code>ScoreboardIngestionService</code>'s <code>catch</code> block which commits <code>status = 'error'</code> to <code>ingest.ingest_runs</code>.",
+            detail: "Two complementary safety nets: (1) <code>catalog.*</code> rolls back atomically on mid-batch DB failures while <code>ingest_runs</code> commits <code>'error'</code>; (2) enrichment jobs skip item-level misses but abort early on systemic <code>429</code>/<code>5xx</code>/S3 outages.",
             useFull: true
           },
           {
-            label: "1. Catalog Rolls Back",
-            detail: "If <code>fixtureRepository.upsert()</code> throws after teams/venues were inserted, Spring's proxy around <code>CatalogIngestionService.syncScoreboard</code> rolls back the entire <code>catalog.*</code> transaction — zero partial rows left behind.",
-            nodes: { "node-catalog-svc": "hl-danger", "node-catalog-repos": "hl-danger", "node-db-catalog": "hl-danger" },
-            edges: { "edge-catsvc-to-repos": "active-danger", "edge-repos-to-db": "active-danger" },
+            label: "1. Catalog Batch Rolls Back",
+            detail: "If <code>fixtureRepository.upsert()</code> throws mid-batch in <code>CatalogIngestionService</code>, Spring's <code>@Transactional</code> proxy rolls back the entire <code>catalog.*</code> transaction — zero partial teams, venues, or fixtures left behind.",
+            nodes: { "node-catalog-ingest-svc": "hl-danger", "node-catalog-repos": "hl-danger", "node-db-catalog": "hl-danger" },
+            edges: { "edge-ingest-svc-to-repos": "active-danger", "edge-repos-to-db": "active-danger" },
             badges: [{ id: "badge-4", kind: "danger" }]
           },
           {
             label: "2. Audit Error Survives",
             detail: "Because <code>ScoreboardIngestionService</code> is NOT <code>@Transactional</code>, its <code>catch (RuntimeException e)</code> updates <code>ingest.ingest_runs</code> to <code>status = 'error'</code> (truncated to 500 chars) in an independent commit, then rethrows.",
             nodes: { "node-ingest-svc": "hl-warning", "node-ingest-repo": "hl-warning", "node-db-ingest": "hl-warning" },
-            edges: { "edge-svc-to-runrepo": "active-warning", "edge-runrepo-to-db": "active-warning" },
+            edges: { "edge-ingest-to-runrepo": "active-warning", "edge-runrepo-to-db": "active-warning" },
             badges: [{ id: "badge-5", kind: "danger" }]
+          },
+          {
+            label: "3. Item Skip vs Systemic Abort",
+            detail: "In <code>VenueGeocodingService</code> &amp; <code>CrestSyncService</code> (ADR 0008): item misses (no Photon match, 404/bad MIME) increment <code>*_attempts</code> and continue; systemic outages (Photon <code>429</code>/<code>5xx</code>, MinIO unreachable) abort immediately without burning attempts on remaining items.",
+            nodes: { "node-geocode-svc": "hl-warning", "node-crest-svc": "hl-warning", "node-s3-adapter": "hl-danger", "node-minio": "hl-danger", "node-ingest-repo": "hl-warning", "node-db-ingest": "hl-warning" },
+            edges: { "edge-crest-to-s3": "active-danger", "edge-s3-to-minio": "active-danger", "edge-geocode-to-runrepo": "active-warning", "edge-crest-to-runrepo": "active-warning", "edge-runrepo-to-db": "active-warning" },
+            badges: [{ id: "badge-c3", kind: "danger" }, { id: "badge-5", kind: "warning" }]
           }
         ]
       }
@@ -858,7 +1153,7 @@
         const el = document.getElementById(id);
         el.classList.remove("visible");
         const circle = el.querySelector("circle");
-        circle.classList.remove("danger", "success");
+        circle.classList.remove("danger", "success", "warning");
       });
     }
 

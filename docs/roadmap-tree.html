@@ -32,15 +32,15 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       color: var(--foreground, var(--fb-fg));
     }
 
     @media (min-width: 820px) {
       .app {
-        max-width: 960px;
+        max-width: 920px;
         margin: 0 auto;
-        padding: 20px;
+        padding: 16px;
       }
     }
 
@@ -50,25 +50,25 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 7px 10px;
       background: var(--card, var(--fb-card));
       border: 1px solid var(--border, var(--fb-border));
-      border-radius: var(--radius, 10px);
+      border-radius: calc(var(--radius, 10px) * 0.85);
     }
 
     .stats {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11.5px;
     }
 
     .stat-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-weight: 600;
       color: var(--foreground, var(--fb-fg));
     }
@@ -79,8 +79,8 @@
     }
 
     .overall-bar {
-      width: 84px;
-      height: 6px;
+      width: 72px;
+      height: 5px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 14%, transparent);
       overflow: hidden;
@@ -96,7 +96,7 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn {
@@ -105,10 +105,10 @@
       background: var(--secondary, var(--fb-secondary));
       color: var(--foreground, var(--fb-fg));
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
-      padding: 4px 9px;
-      border-radius: calc(var(--radius, 10px) * 0.65);
+      padding: 3px 8px;
+      border-radius: calc(var(--radius, 10px) * 0.6);
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
@@ -128,8 +128,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
-      font-size: 11.5px;
+      gap: 11px;
+      font-size: 10.5px;
       color: var(--muted-foreground, var(--fb-muted));
       padding: 0 2px;
     }
@@ -137,13 +137,13 @@
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     /* Status dots */
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 7.5px;
+      height: 7.5px;
       border-radius: 50%;
       flex-shrink: 0;
       display: inline-block;
@@ -161,7 +161,7 @@
 
     .dot.todo {
       background: transparent;
-      border: 1.75px solid var(--muted-foreground, var(--fb-muted));
+      border: 1.6px solid var(--muted-foreground, var(--fb-muted));
     }
 
     /* Tree structure */
@@ -174,7 +174,7 @@
     .tree-children {
       list-style: none;
       margin: 0;
-      padding: 6px 0 2px 22px;
+      padding: 4px 0 1px 18px;
       position: relative;
     }
 
@@ -184,7 +184,7 @@
 
     .tree-item {
       position: relative;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .tree-item:last-child {
@@ -195,24 +195,24 @@
     .tree-children > .tree-item::before {
       content: "";
       position: absolute;
-      left: -13px;
-      top: -6px;
-      bottom: -6px;
+      left: -10px;
+      top: -4px;
+      bottom: -4px;
       width: 1.5px;
       background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 22%, transparent);
     }
 
     .tree-children > .tree-item:last-child::before {
       bottom: auto;
-      height: 24px;
+      height: 19px;
     }
 
     .tree-children > .tree-item::after {
       content: "";
       position: absolute;
-      left: -13px;
-      top: 17px;
-      width: 13px;
+      left: -10px;
+      top: 14px;
+      width: 10px;
       height: 1.5px;
       background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 22%, transparent);
     }
@@ -222,14 +222,14 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       text-align: left;
       font-family: inherit;
       color: var(--foreground, var(--fb-fg));
       background: var(--card, var(--fb-card));
       border: 1px solid var(--border, var(--fb-border));
-      border-radius: var(--radius, 10px);
-      padding: 8px 11px;
+      border-radius: calc(var(--radius, 10px) * 0.8);
+      padding: 6px 9px;
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
@@ -245,13 +245,13 @@
 
     /* Depth styling */
     .node-row.depth-0 {
-      padding: 11px 14px;
+      padding: 8px 11px;
       border-width: 1.5px;
       border-color: color-mix(in srgb, var(--primary, var(--fb-primary)) 45%, var(--border, var(--fb-border)));
     }
 
     .node-row.depth-1 {
-      padding: 9px 12px;
+      padding: 6px 10px;
     }
 
     .node-row.depth-1.status-done {
@@ -263,12 +263,12 @@
     }
 
     .node-row.depth-2 {
-      padding: 7px 10px;
+      padding: 5px 9px;
       background: var(--secondary, var(--fb-secondary));
     }
 
     .node-row.depth-3 {
-      padding: 6px 10px;
+      padding: 4px 8px;
       background: transparent;
       border-color: color-mix(in srgb, var(--border, var(--fb-border)) 75%, transparent);
       cursor: default;
@@ -280,8 +280,8 @@
 
     /* Chevron */
     .chevron {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -298,10 +298,10 @@
     /* Code badge */
     .code-badge {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 5px;
+      padding: 1px 5px;
+      border-radius: 4px;
       flex-shrink: 0;
       background: var(--secondary, var(--fb-secondary));
       color: var(--foreground, var(--fb-fg));
@@ -326,27 +326,28 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
     .node-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--foreground, var(--fb-fg));
       word-break: break-word;
+      line-height: 1.35;
     }
 
     .depth-0 .node-title {
-      font-size: 14.5px;
+      font-size: 13px;
     }
 
     .depth-2 .node-title {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
     }
 
     .depth-3 .node-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
     }
 
@@ -355,30 +356,31 @@
     }
 
     .node-subtitle {
-      font-size: 11.5px;
+      font-size: 10.5px;
       color: var(--muted-foreground, var(--fb-muted));
+      line-height: 1.3;
     }
 
     /* Right metadata */
     .node-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
       margin-left: auto;
     }
 
     .date-tag {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted-foreground, var(--fb-muted));
       white-space: nowrap;
     }
 
     .count-pill {
       font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-      font-size: 10.5px;
-      padding: 1px 6px;
+      font-size: 10px;
+      padding: 1px 5px;
       border-radius: 999px;
       background: var(--secondary, var(--fb-secondary));
       color: var(--muted-foreground, var(--fb-muted));
@@ -391,8 +393,8 @@
     }
 
     .mini-bar {
-      width: 44px;
-      height: 5px;
+      width: 36px;
+      height: 4px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--foreground, var(--fb-fg)) 14%, transparent);
       overflow: hidden;
@@ -406,26 +408,31 @@
     }
 
     .step-check {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
+      .date-tag {
+        display: none;
+      }
+    }
+
+    @media (max-width: 500px) {
       .tree-children {
-        padding-left: 16px;
+        padding-left: 14px;
       }
       .tree-children > .tree-item::before {
-        left: -9px;
+        left: -8px;
       }
       .tree-children > .tree-item::after {
-        left: -9px;
-        width: 9px;
+        left: -8px;
+        width: 8px;
       }
-      .date-tag,
       .mini-bar {
         display: none;
       }
@@ -464,7 +471,7 @@
       id: "root",
       code: "v2",
       title: "FootyPlanner v2",
-      subtitle: "Java 21 · Spring Boot 3 · PostgreSQL + PostGIS · Modular Monolith → Microservices",
+      subtitle: "Java 21 · Spring Boot 3 · PostGIS · Modular Monolith → Microservices",
       dates: "Nov 2026 – Mar 2027",
       status: "next",
       children: [
@@ -530,12 +537,12 @@
               code: "1b",
               title: "Ingestion pipeline & WireMock test harness",
               dates: "Dec 6–10",
-              status: "next",
+              status: "done",
               children: [
                 { id: "1b-1", title: "Port ESPN Scoreboard & Photon geocoder HTTP clients with Spring RestClient + offline WireMock tests (PR #2)", status: "done" },
                 { id: "1b-2", title: "Implement idempotent diff & upsert pipeline (ADR 0007, fixture_changes, unit & Testcontainers integration tests)", status: "done" },
-                { id: "1b-3", title: "Add MinIO/S3 to Docker Compose & copy team crests to object storage", status: "next" },
-                { id: "1b-4", title: "Build end-to-end offline integration tests with Testcontainers + WireMock", status: "todo" }
+                { id: "1b-3", title: "Decoupled enrichment jobs: venue geocoding (Photon) & MinIO/S3 crest sync (ADRs 0008–0010, V4 migration)", status: "done" },
+                { id: "1b-4", title: "End-to-end offline integration tests with Testcontainers (Postgres + MinIO) + WireMock", status: "done" }
               ]
             },
             {
@@ -543,10 +550,10 @@
               code: "1c",
               title: "Upstream resilience & scheduling",
               dates: "Dec 11–14",
-              status: "todo",
+              status: "next",
               children: [
-                { id: "1c-1", title: "Configure Resilience4j circuit breaker, retry with jitter & rate limiter", status: "todo" },
-                { id: "1c-2", title: "Build scheduler / queue mechanism for full sweeps & live refreshes", status: "todo" },
+                { id: "1c-1", title: "Configure Resilience4j circuit breaker, retry with jitter & rate limiter", status: "done" },
+                { id: "1c-2", title: "Build scheduler / queue mechanism for full sweeps & live refreshes", status: "next" },
                 { id: "1c-3", title: "Test resilience policies against slow & failing WireMock stubs", status: "todo" }
               ]
             },

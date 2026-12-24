@@ -40,6 +40,8 @@ import com.footyplanner.ingest.domain.IngestRunType;
 import com.footyplanner.ingest.domain.UpstreamClientException;
 import com.footyplanner.ingest.domain.VenueGeocodingSummary;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -136,6 +138,9 @@ class IngestionPipelineEndToEndIntegrationTest {
     @Autowired
     private JdbcClient jdbcClient;
 
+    @Autowired
+    private CircuitBreakerRegistry circuitBreakerRegistry;
+
     @BeforeAll
     static void ensureContainersStarted() {
         assertThat(MINIO.isRunning()).isTrue();
@@ -144,6 +149,7 @@ class IngestionPipelineEndToEndIntegrationTest {
     @BeforeEach
     void resetState() {
         WIREMOCK.resetAll();
+        circuitBreakerRegistry.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
 
         ensureBucketExists();
         clearBucket();

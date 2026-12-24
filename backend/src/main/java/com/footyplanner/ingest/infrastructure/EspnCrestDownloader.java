@@ -31,9 +31,11 @@ class EspnCrestDownloader implements CrestDownloader {
             "image/svg+xml", "svg");
 
     private final RestClient restClient;
+    private final UpstreamResilience resilience;
 
-    EspnCrestDownloader(@Qualifier("crestRestClient") RestClient restClient) {
+    EspnCrestDownloader(@Qualifier("crestRestClient") RestClient restClient, UpstreamResilience resilience) {
         this.restClient = Objects.requireNonNull(restClient, "restClient must not be null");
+        this.resilience = Objects.requireNonNull(resilience, "resilience must not be null");
     }
 
     @Override
@@ -49,6 +51,10 @@ class EspnCrestDownloader implements CrestDownloader {
             throw new CrestDownloadException("Invalid crest URL: " + url, false, e);
         }
 
+        return resilience.execute(Upstream.CRESTS, () -> executeDownload(uri, url));
+    }
+
+    private DownloadedCrest executeDownload(URI uri, String url) {
         try {
             return restClient.get().uri(uri).exchange((request, response) -> {
                 int status = response.getStatusCode().value();

@@ -23,16 +23,18 @@ import org.springframework.web.client.RestClientException;
 class PhotonGeocoderClient implements GeocoderClient {
 
     private final RestClient restClient;
+    private final UpstreamResilience resilience;
 
-    PhotonGeocoderClient(@Qualifier("photonRestClient") RestClient restClient) {
+    PhotonGeocoderClient(@Qualifier("photonRestClient") RestClient restClient, UpstreamResilience resilience) {
         this.restClient = Objects.requireNonNull(restClient, "restClient must not be null");
+        this.resilience = Objects.requireNonNull(resilience, "resilience must not be null");
     }
 
     @Override
     public Optional<GeocodeResult> geocode(String venueName, String city, String country) {
         String stadiumQuery = joinNonBlank(venueName, city, country);
         if (!stadiumQuery.isBlank()) {
-            Optional<GeoPoint> stadiumPoint = query(stadiumQuery);
+            Optional<GeoPoint> stadiumPoint = resilience.execute(Upstream.PHOTON, () -> query(stadiumQuery));
             if (stadiumPoint.isPresent()) {
                 return Optional.of(new GeocodeResult(stadiumPoint.get(), GeocodePrecision.STADIUM));
             }
@@ -41,7 +43,7 @@ class PhotonGeocoderClient implements GeocoderClient {
         if (city != null && !city.isBlank()) {
             String cityQuery = joinNonBlank(city, country);
             if (!cityQuery.isBlank() && !cityQuery.equals(stadiumQuery)) {
-                Optional<GeoPoint> cityPoint = query(cityQuery);
+                Optional<GeoPoint> cityPoint = resilience.execute(Upstream.PHOTON, () -> query(cityQuery));
                 if (cityPoint.isPresent()) {
                     return Optional.of(new GeocodeResult(cityPoint.get(), GeocodePrecision.CITY));
                 }

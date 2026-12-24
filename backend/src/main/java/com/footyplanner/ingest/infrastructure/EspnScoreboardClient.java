@@ -26,9 +26,11 @@ class EspnScoreboardClient implements ScoreboardClient {
     private static final DateTimeFormatter ESPN_DATE_FORMAT = DateTimeFormatter.BASIC_ISO_DATE;
 
     private final RestClient restClient;
+    private final UpstreamResilience resilience;
 
-    EspnScoreboardClient(@Qualifier("espnRestClient") RestClient restClient) {
+    EspnScoreboardClient(@Qualifier("espnRestClient") RestClient restClient, UpstreamResilience resilience) {
         this.restClient = Objects.requireNonNull(restClient, "restClient must not be null");
+        this.resilience = Objects.requireNonNull(resilience, "resilience must not be null");
     }
 
     @Override
@@ -43,7 +45,7 @@ class EspnScoreboardClient implements ScoreboardClient {
         }
 
         String dates = formatDateRange(from, to);
-        EspnResponse response = query(competitionSlug, dates);
+        EspnResponse response = resilience.execute(Upstream.ESPN, () -> query(competitionSlug, dates));
         return mapResponse(competitionSlug, response);
     }
 

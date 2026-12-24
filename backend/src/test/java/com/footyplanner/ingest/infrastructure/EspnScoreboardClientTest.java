@@ -5,6 +5,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.footyplanner.ingest.domain.FetchedScoreboard;
 import com.footyplanner.ingest.domain.UpstreamClientException;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,7 +44,7 @@ class EspnScoreboardClientTest {
                 Duration.ofMillis(500),
                 "FootyPlanner-Test/2.0");
         RestClient restClient = new IngestHttpConfig().espnRestClient(RestClient.builder(), properties);
-        client = new EspnScoreboardClient(restClient);
+        client = new EspnScoreboardClient(restClient, TestUpstreamResilience.singleAttempt());
     }
 
     @Test
@@ -203,5 +205,38 @@ class EspnScoreboardClientTest {
                 .isInstanceOf(UpstreamClientException.class)
                 .extracting(e -> ((UpstreamClientException) e).isRetryable())
                 .isEqualTo(false);
+    }
+
+    @Test
+    void retriesTransient503AndSucceedsThroughResilienceLayer() {
+        IngestHttpProperties properties = new IngestHttpProperties(
+                new IngestHttpProperties.ClientProperties(wireMock.baseUrl()),
+                new IngestHttpProperties.ClientProperties(wireMock.baseUrl()),
+                Duration.ofSeconds(1),
+                Duration.ofMillis(500),
+                "FootyPlanner-Test/2.0");
+        RestClient restClient = new IngestHttpConfig().espnRestClient(RestClient.builder(), properties);
+        EspnScoreboardClient retryingClient =
+                new EspnScoreboardClient(restClient, TestUpstreamResilience.fastRetries(3));
+
+        wireMock.stubFor(get(urlPathEqualTo("/apis/site/v2/sports/soccer/eng.1/scoreboard"))
+                .inScenario("espn-retry")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(aResponse().withStatus(503))
+                .willSetStateTo("recovered"));
+
+        wireMock.stubFor(get(urlPathEqualTo("/apis/site/v2/sports/soccer/eng.1/scoreboard"))
+                .inScenario("espn-retry")
+                .whenScenarioStateIs("recovered")
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"leagues\":[],\"events\":[]}")));
+
+        FetchedScoreboard board =
+                retryingClient.fetchScoreboard("eng.1", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 1));
+
+        assertThat(board.fixtures()).isEmpty();
+        wireMock.verify(2, getRequestedFor(urlPathEqualTo("/apis/site/v2/sports/soccer/eng.1/scoreboard")));
     }
 }

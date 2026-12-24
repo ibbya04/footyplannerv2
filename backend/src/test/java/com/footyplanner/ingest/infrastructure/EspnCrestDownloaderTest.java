@@ -2,6 +2,7 @@ package com.footyplanner.ingest.infrastructure;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.footyplanner.ingest.domain.CrestDownloadException;
 import com.footyplanner.ingest.domain.DownloadedCrest;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +40,7 @@ class EspnCrestDownloaderTest {
         factory.setReadTimeout(Duration.ofMillis(500));
 
         RestClient restClient = RestClient.builder().requestFactory(factory).build();
-        downloader = new EspnCrestDownloader(restClient);
+        downloader = new EspnCrestDownloader(restClient, TestUpstreamResilience.singleAttempt());
     }
 
     @ParameterizedTest
@@ -165,5 +167,42 @@ class EspnCrestDownloaderTest {
     void rejectsBlankUrlFailFast() {
         assertThatThrownBy(() -> downloader.download(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> downloader.download("   ")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void retriesTransient503AndDoesNotRetry404() {
+        HttpClient httpClient =
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(Duration.ofMillis(500));
+        RestClient restClient = RestClient.builder().requestFactory(factory).build();
+        EspnCrestDownloader retryingDownloader =
+                new EspnCrestDownloader(restClient, TestUpstreamResilience.fastRetries(3));
+
+        byte[] payload = new byte[] {1, 2, 3};
+        wireMock.stubFor(get(urlEqualTo("/flaky-crest.png"))
+                .inScenario("crest-retry")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(aResponse().withStatus(503))
+                .willSetStateTo("recovered"));
+        wireMock.stubFor(get(urlEqualTo("/flaky-crest.png"))
+                .inScenario("crest-retry")
+                .whenScenarioStateIs("recovered")
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "image/png")
+                        .withBody(payload)));
+
+        DownloadedCrest downloaded = retryingDownloader.download(wireMock.baseUrl() + "/flaky-crest.png");
+        assertThat(downloaded.content()).isEqualTo(payload);
+        wireMock.verify(2, getRequestedFor(urlEqualTo("/flaky-crest.png")));
+
+        wireMock.stubFor(
+                get(urlEqualTo("/missing-crest.png")).willReturn(aResponse().withStatus(404)));
+        assertThatThrownBy(() -> retryingDownloader.download(wireMock.baseUrl() + "/missing-crest.png"))
+                .isInstanceOf(CrestDownloadException.class)
+                .extracting(e -> ((CrestDownloadException) e).isRetryable())
+                .isEqualTo(false);
+        wireMock.verify(1, getRequestedFor(urlEqualTo("/missing-crest.png")));
     }
 }

@@ -53,6 +53,7 @@ class ArchitectureTest {
                     "..api..",
                     "..infrastructure..",
                     "com.fasterxml.jackson..",
+                    "io.github.resilience4j..",
                     "jakarta.persistence..",
                     "org.springframework..")
             .allowEmptyShould(true)
@@ -64,9 +65,9 @@ class ArchitectureTest {
             .resideInAPackage("..application..")
             .should()
             .dependOnClassesThat()
-            .resideInAnyPackage("..api..", "..infrastructure..")
+            .resideInAnyPackage("..api..", "..infrastructure..", "io.github.resilience4j..")
             .allowEmptyShould(true)
-            .because("application cannot depend on api or infrastructure");
+            .because("application cannot depend on api, infrastructure, or Resilience4j");
 
     @ArchTest
     static final ArchRule apiShouldNotDependOnInfra = noClasses()
