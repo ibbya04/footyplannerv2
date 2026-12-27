@@ -88,6 +88,39 @@ class JdbcIngestQueueRepository implements IngestQueueRepository {
                 .list();
     }
 
+    @Override
+    public int seedMissing(List<String> competitionSlugs, List<String> yearMonths, Instant defaultNextDueAt) {
+        if (competitionSlugs == null || competitionSlugs.isEmpty() || yearMonths == null || yearMonths.isEmpty()) {
+            return 0;
+        }
+        OffsetDateTime nextDueAt = toOffsetDateTime(defaultNextDueAt);
+        int inserted = 0;
+        for (String slug : competitionSlugs) {
+            for (String yearMonth : yearMonths) {
+                inserted += jdbcClient
+                        .sql(
+                                """
+                                INSERT INTO ingest.ingest_queue (competition_slug, year_month, next_due_at)
+                                VALUES (:competitionSlug, :yearMonth, :nextDueAt)
+                                ON CONFLICT (competition_slug, year_month) DO NOTHING
+                                """)
+                        .param("competitionSlug", slug)
+                        .param("yearMonth", yearMonth)
+                        .param("nextDueAt", nextDueAt, Types.TIMESTAMP_WITH_TIMEZONE)
+                        .update();
+            }
+        }
+        return inserted;
+    }
+
+    @Override
+    public int pruneBefore(String minYearMonth) {
+        return jdbcClient
+                .sql("DELETE FROM ingest.ingest_queue WHERE year_month < :minYearMonth")
+                .param("minYearMonth", minYearMonth)
+                .update();
+    }
+
     private static IngestQueueItem mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new IngestQueueItem(
                 rs.getString("competition_slug"),

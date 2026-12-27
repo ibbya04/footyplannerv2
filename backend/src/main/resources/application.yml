@@ -7,6 +7,14 @@ spring:
     password: ${DB_PASSWORD:footyplanner}
   flyway:
     enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 4
+      thread-name-prefix: ingest-sched-
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
 
 management:
   endpoints:
@@ -34,6 +42,27 @@ ingest:
       secret-key: ${S3_SECRET_KEY:minioadmin}
       path-style-access: ${S3_PATH_STYLE_ACCESS:true}
       cache-control: "public, max-age=604800"
+  scheduling:
+    enabled: ${INGEST_SCHEDULING_ENABLED:true}
+    sweep:
+      fixed-delay: 1m
+      batch-size: 5
+      months-ahead: 2
+      current-month-refresh: 3h
+      next-month-refresh: 12h
+      future-month-refresh: 24h
+      error-backoff-base: 15m
+      error-backoff-max: 6h
+    live-refresh:
+      fixed-delay: 1m
+    geocode:
+      fixed-delay: 2m
+      batch-size: 10
+      max-attempts: 5
+    crest-sync:
+      fixed-delay: 2m
+      batch-size: 20
+      max-attempts: 5
 
 resilience4j:
   ratelimiter:

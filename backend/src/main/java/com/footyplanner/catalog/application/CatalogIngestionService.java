@@ -3,6 +3,7 @@ package com.footyplanner.catalog.application;
 import com.footyplanner.catalog.application.ScoreboardSyncBatch.FixtureInput;
 import com.footyplanner.catalog.application.ScoreboardSyncBatch.TeamInput;
 import com.footyplanner.catalog.application.ScoreboardSyncBatch.VenueInput;
+import com.footyplanner.catalog.domain.Competition;
 import com.footyplanner.catalog.domain.CompetitionRepository;
 import com.footyplanner.catalog.domain.Fixture;
 import com.footyplanner.catalog.domain.FixtureChangeRepository;
@@ -135,5 +136,18 @@ public class CatalogIngestionService {
         }
 
         return new ScoreboardSyncSummary(batch.fixtures().size(), changesDetected);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> findActiveCompetitionSlugs() {
+        return competitionRepository.findAllActive().stream()
+                .map(Competition::slug)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> findLiveCompetitionSlugs(Instant asOf) {
+        Objects.requireNonNull(asOf, "asOf must not be null");
+        return fixtureRepository.findLiveCompetitionSlugs(asOf);
     }
 }

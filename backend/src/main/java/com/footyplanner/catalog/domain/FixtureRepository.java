@@ -15,4 +15,6 @@ public interface FixtureRepository {
     List<Fixture> findWithinRadius(double lat, double lng, double radiusMeters, Instant from, Instant to);
 
     List<Fixture> findWithinViewport(BoundingBox box, Instant from, Instant to);
+
+    List<String> findLiveCompetitionSlugs(Instant asOf);
 }

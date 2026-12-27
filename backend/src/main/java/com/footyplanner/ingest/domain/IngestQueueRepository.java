@@ -11,4 +11,8 @@ public interface IngestQueueRepository {
     Optional<IngestQueueItem> findByKey(String competitionSlug, String yearMonth);
 
     List<IngestQueueItem> findDue(Instant asOf, int limit);
+
+    int seedMissing(List<String> competitionSlugs, List<String> yearMonths, Instant defaultNextDueAt);
+
+    int pruneBefore(String minYearMonth);
 }

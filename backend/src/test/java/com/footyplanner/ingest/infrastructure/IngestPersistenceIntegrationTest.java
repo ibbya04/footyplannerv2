@@ -93,6 +93,43 @@ class IngestPersistenceIntegrationTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    @Test
+    void seedMissingInsertsNewRowsWithoutOverwritingExistingStateAndPruneBeforeRemovesOldMonths() {
+        Instant existingNextDue = Instant.parse("2026-12-26T00:00:00Z");
+        Instant existingFetched = Instant.parse("2026-12-25T12:00:00Z");
+        queueRepository.upsert(new IngestQueueItem(
+                "eng.1", "2026-12", existingNextDue, existingFetched, IngestQueueStatus.ERROR, 2, "HTTP 503"));
+        queueRepository.upsert(new IngestQueueItem("eng.1", "2026-11", existingNextDue, null, null, 0, null));
+
+        Instant seedNow = Instant.parse("2026-12-25T13:00:00Z");
+        int seeded = queueRepository.seedMissing(List.of("eng.1", "esp.1"), List.of("2026-12", "2027-01"), seedNow);
+
+        // 4 combinations total minus 1 existing (eng.1, 2026-12) = 3 inserted
+        assertThat(seeded).isEqualTo(3);
+
+        // Existing row must remain completely untouched
+        IngestQueueItem preserved =
+                queueRepository.findByKey("eng.1", "2026-12").orElseThrow();
+        assertThat(preserved.nextDueAt()).isEqualTo(existingNextDue);
+        assertThat(preserved.lastFetchedAt()).isEqualTo(existingFetched);
+        assertThat(preserved.lastStatus()).isEqualTo(IngestQueueStatus.ERROR);
+        assertThat(preserved.consecutiveErrors()).isEqualTo(2);
+        assertThat(preserved.lastError()).isEqualTo("HTTP 503");
+
+        // Newly seeded row gets seedNow as default nextDueAt
+        IngestQueueItem newlySeeded =
+                queueRepository.findByKey("esp.1", "2027-01").orElseThrow();
+        assertThat(newlySeeded.nextDueAt()).isEqualTo(seedNow);
+        assertThat(newlySeeded.consecutiveErrors()).isZero();
+
+        // Prune months older than 2026-12
+        int pruned = queueRepository.pruneBefore("2026-12");
+        assertThat(pruned).isEqualTo(1);
+        assertThat(queueRepository.findByKey("eng.1", "2026-11")).isEmpty();
+        assertThat(queueRepository.findByKey("eng.1", "2026-12")).isPresent();
+        assertThat(queueRepository.findByKey("esp.1", "2027-01")).isPresent();
+    }
+
     // --- IngestRunRepository ---
 
     @Test

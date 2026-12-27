@@ -7,6 +7,7 @@ import com.footyplanner.catalog.domain.FixtureStatusState;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -159,6 +160,37 @@ class JdbcFixtureRepository implements FixtureRepository {
                 .param("from", toOffsetDateTime(from), Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("to", toOffsetDateTime(to), Types.TIMESTAMP_WITH_TIMEZONE)
                 .query(JdbcFixtureRepository::mapRow)
+                .list();
+    }
+
+    @Override
+    public List<String> findLiveCompetitionSlugs(Instant asOf) {
+        Instant lookbackFrom = asOf.minus(Duration.ofHours(12));
+        Instant preFrom = asOf.minus(Duration.ofHours(3));
+        Instant preTo = asOf.plus(Duration.ofMinutes(15));
+
+        return jdbcClient
+                .sql(
+                        """
+                        SELECT DISTINCT f.competition_slug
+                        FROM catalog.fixtures f
+                        JOIN catalog.competitions c ON c.slug = f.competition_slug
+                        WHERE c.active = TRUE
+                          AND f.kickoff_at >= :lookbackFrom
+                          AND (
+                              f.status_state = 'in'
+                              OR (
+                                  f.status_state = 'pre'
+                                  AND f.kickoff_at >= :preFrom
+                                  AND f.kickoff_at <= :preTo
+                              )
+                          )
+                        ORDER BY f.competition_slug ASC
+                        """)
+                .param("lookbackFrom", toOffsetDateTime(lookbackFrom), Types.TIMESTAMP_WITH_TIMEZONE)
+                .param("preFrom", toOffsetDateTime(preFrom), Types.TIMESTAMP_WITH_TIMEZONE)
+                .param("preTo", toOffsetDateTime(preTo), Types.TIMESTAMP_WITH_TIMEZONE)
+                .query(String.class)
                 .list();
     }
 

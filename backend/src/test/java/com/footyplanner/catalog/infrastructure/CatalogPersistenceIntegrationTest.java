@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.footyplanner.PostgresTestcontainersConfig;
 import com.footyplanner.catalog.api.CatalogEnrichmentApi;
+import com.footyplanner.catalog.api.CatalogIngestionApi;
 import com.footyplanner.catalog.api.CrestTargetTypeDto;
 import com.footyplanner.catalog.api.PendingCrestDto;
 import com.footyplanner.catalog.domain.BoundingBox;
@@ -63,6 +64,9 @@ class CatalogPersistenceIntegrationTest {
 
     @Autowired
     private CatalogEnrichmentApi catalogEnrichmentApi;
+
+    @Autowired
+    private CatalogIngestionApi catalogIngestionApi;
 
     @Test
     void seedsCompetitionsAndVenueOverridesButLeavesVenuesEmpty() {
@@ -496,5 +500,132 @@ class CatalogPersistenceIntegrationTest {
         Team liverpool = teamRepository.findByEspnId("364").orElseThrow();
         assertThat(liverpool.crestKey()).isNull();
         assertThat(liverpool.crestAttempts()).isEqualTo(2);
+    }
+
+    @Test
+    void findActiveAndLiveCompetitionSlugsFilterByActiveStatusAndKickoffWindow() {
+        // Deactivate ita.1 to verify inactive competitions are excluded from both queries
+        jdbcClient
+                .sql("UPDATE catalog.competitions SET active = FALSE WHERE slug = 'ita.1'")
+                .update();
+
+        List<String> activeSlugs = catalogIngestionApi.findActiveCompetitionSlugs();
+        assertThat(activeSlugs).hasSize(25).contains("eng.1", "esp.1").doesNotContain("ita.1");
+
+        teamRepository.upsert(new Team("359", "Arsenal", "Arsenal", "ARS", null, null, 0, null));
+        teamRepository.upsert(new Team("364", "Liverpool", "Liverpool", "LIV", null, null, 0, null));
+
+        Instant asOf = Instant.parse("2026-12-26T15:00:00Z");
+
+        // eng.1: IN progress (started 4h ago -> still inside 12h lookback, e.g. delayed/extra time)
+        fixtureRepository.upsert(new Fixture(
+                "800001",
+                "eng.1",
+                "359",
+                "364",
+                null,
+                asOf.minusSeconds(4 * 3600),
+                true,
+                false,
+                FixtureStatusState.IN,
+                "STATUS_IN_PROGRESS",
+                "118'",
+                2,
+                2,
+                null,
+                null,
+                null));
+        // eng.1: second live fixture (must deduplicate)
+        fixtureRepository.upsert(new Fixture(
+                "800002",
+                "eng.1",
+                "364",
+                "359",
+                null,
+                asOf.plusSeconds(10 * 60),
+                true,
+                false,
+                FixtureStatusState.PRE,
+                "STATUS_SCHEDULED",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
+        // esp.1: PRE inside [asOf - 3h, asOf + 15m]
+        fixtureRepository.upsert(new Fixture(
+                "800003",
+                "esp.1",
+                "359",
+                "364",
+                null,
+                asOf.plusSeconds(15 * 60),
+                true,
+                false,
+                FixtureStatusState.PRE,
+                "STATUS_SCHEDULED",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
+        // ger.1: PRE too far in future (+20m -> excluded)
+        fixtureRepository.upsert(new Fixture(
+                "800004",
+                "ger.1",
+                "359",
+                "364",
+                null,
+                asOf.plusSeconds(20 * 60),
+                true,
+                false,
+                FixtureStatusState.PRE,
+                "STATUS_SCHEDULED",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null));
+        // fra.1: POST (finished -> excluded)
+        fixtureRepository.upsert(new Fixture(
+                "800005",
+                "fra.1",
+                "359",
+                "364",
+                null,
+                asOf.minusSeconds(2 * 3600),
+                true,
+                false,
+                FixtureStatusState.POST,
+                "STATUS_FULL_TIME",
+                "FT",
+                1,
+                0,
+                null,
+                null,
+                null));
+        // ita.1: IN progress but competition is inactive -> excluded
+        fixtureRepository.upsert(new Fixture(
+                "800006",
+                "ita.1",
+                "359",
+                "364",
+                null,
+                asOf.minusSeconds(30 * 60),
+                true,
+                false,
+                FixtureStatusState.IN,
+                "STATUS_IN_PROGRESS",
+                "30'",
+                0,
+                0,
+                null,
+                null,
+                null));
+
+        assertThat(catalogIngestionApi.findLiveCompetitionSlugs(asOf)).containsExactly("eng.1", "esp.1");
     }
 }

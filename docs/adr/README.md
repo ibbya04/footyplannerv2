@@ -15,6 +15,7 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0009](0009-s3-compatible-crest-storage-with-aws-sdk-v2.md) | S3-compatible crest storage with MinIO and AWS SDK for Java v2 | Accepted | Moderate      |
 | [0010](0010-cross-module-port-and-adapter-naming-convention.md) | Consistent naming convention for cross-module ports and adapters | Accepted | Easy          |
 | [0011](0011-upstream-resilience-with-resilience4j.md)      | Upstream HTTP resilience with Resilience4j     | Accepted | Moderate      |
+| [0012](0012-ingestion-scheduling-and-queue-orchestration.md) | Ingestion scheduling and queue orchestration | Accepted | Moderate      |
 
 ## Template
 

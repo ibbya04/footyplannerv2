@@ -45,6 +45,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.withType<Test>().configureEach {
+    systemProperty("ingest.scheduling.enabled", "false")
+}
+
 tasks.named<Test>("test") {
     useJUnitPlatform {
         excludeTags("integration")

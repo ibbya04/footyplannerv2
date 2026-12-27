@@ -10,6 +10,7 @@ import com.footyplanner.catalog.api.SyncScoreboardResult;
 import com.footyplanner.ingest.domain.CatalogSyncResult;
 import com.footyplanner.ingest.domain.FetchedScoreboard;
 import com.footyplanner.ingest.domain.ScoreboardCatalogPort;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,17 @@ class ScoreboardCatalogAdapter implements ScoreboardCatalogPort {
         SyncScoreboardCommand command = toCommand(scoreboard);
         SyncScoreboardResult result = catalogIngestionApi.syncScoreboard(command);
         return new CatalogSyncResult(result.fixturesUpserted(), result.changesDetected());
+    }
+
+    @Override
+    public List<String> findActiveCompetitionSlugs() {
+        return catalogIngestionApi.findActiveCompetitionSlugs();
+    }
+
+    @Override
+    public List<String> findLiveCompetitionSlugs(Instant asOf) {
+        Objects.requireNonNull(asOf, "asOf must not be null");
+        return catalogIngestionApi.findLiveCompetitionSlugs(asOf);
     }
 
     private static SyncScoreboardCommand toCommand(FetchedScoreboard scoreboard) {

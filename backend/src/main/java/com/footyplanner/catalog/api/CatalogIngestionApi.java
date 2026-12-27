@@ -11,6 +11,7 @@ import com.footyplanner.catalog.application.ScoreboardSyncBatch.TeamInput;
 import com.footyplanner.catalog.application.ScoreboardSyncBatch.VenueInput;
 import com.footyplanner.catalog.application.ScoreboardSyncSummary;
 import com.footyplanner.catalog.domain.FixtureStatusState;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,15 @@ public class CatalogIngestionApi {
         ScoreboardSyncBatch batch = toBatch(command);
         ScoreboardSyncSummary summary = catalogIngestionService.syncScoreboard(batch);
         return new SyncScoreboardResult(summary.fixturesUpserted(), summary.changesDetected());
+    }
+
+    public List<String> findActiveCompetitionSlugs() {
+        return catalogIngestionService.findActiveCompetitionSlugs();
+    }
+
+    public List<String> findLiveCompetitionSlugs(Instant asOf) {
+        Objects.requireNonNull(asOf, "asOf must not be null");
+        return catalogIngestionService.findLiveCompetitionSlugs(asOf);
     }
 
     private static ScoreboardSyncBatch toBatch(SyncScoreboardCommand command) {
