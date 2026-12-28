@@ -25,7 +25,10 @@ Each **Phase** is broken into **Chunks** (`1a`, `1b`, `1c`), which break into PR
   - [x] **1b.2** Idempotent diff/upsert pipeline (`ingest.application` + `catalog.api` write boundary) and `fixture_changes` tracking.
   - [x] **1b.3** Decoupled enrichment jobs: venue geocoding (`PhotonGeocoderClient`) & crest copying to MinIO/S3 (ADRs 0008–0010, `V4` migration, MinIO in `docker-compose.yml`).
   - [x] **1b.4** End-to-end offline integration tests with Testcontainers + WireMock.
-- [ ] **1c. Upstream resilience & scheduling:** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) and a clean scheduler/queue mechanism for sweeps and live refreshes.
+- [x] **1c. Upstream resilience & scheduling:**
+  - [x] **1c.1** Add **Resilience4j** (circuit breaker, retry with jitter, rate limiter) across ESPN, Photon, and Crest CDN (ADR 0011).
+  - [x] **1c.2** Build scheduler and durable queue orchestrators for rolling sweeps, live refreshes, and enrichment loops (ADR 0012).
+  - [x] **1c.3** Integration tests for resilience policies, orchestrator queue invariants, and `/actuator/health` against slow & failing WireMock stubs.
 - [ ] **1d. Catalog & Geospatial REST API:** Build `/api/v1/fixtures`, `/api/v1/competitions`, `/api/v1/status` with PostGIS radius & viewport queries, server-side pagination/filtering, RFC 7807 `ProblemDetail` errors, and OpenAPI docs.
 - [ ] **1e. Frontend integration:** Point the existing React app (`frontend/`) at the Spring Boot API using OpenAPI-generated TypeScript types.
 
