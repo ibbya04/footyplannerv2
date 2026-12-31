@@ -31,7 +31,7 @@ Each **Phase** is broken into **Chunks** (`1a`, `1b`, `1c`), which break into PR
   - [x] **1c.3** Integration tests for resilience policies, orchestrator queue invariants, and `/actuator/health` against slow & failing WireMock stubs.
 - [ ] **1d. Catalog & Geospatial REST API:** Build `/api/v1/fixtures`, `/api/v1/competitions`, `/api/v1/status` with PostGIS radius & viewport queries, server-side pagination/filtering, RFC 7807 `ProblemDetail` errors, and OpenAPI docs.
   - [x] **1d.1** Core catalog read API (`/api/v1/competitions`, `/api/v1/fixtures`, `/api/v1/fixtures/{id}`), joined `FixtureView` read projections, offset pagination, half-open UTC date bounds, direct crest URLs, and RFC 7807 `ProblemDetail` errors (ADR 0013).
-  - [ ] **1d.2** PostGIS radius & viewport spatial search + `/api/v1/status` across the `catalog` ↔ `ingest` boundary.
+  - [x] **1d.2** PostGIS radius & viewport spatial search + `/api/v1/status` across the `catalog` ↔ `ingest` boundary (ADR 0014).
   - [ ] **1d.3** OpenAPI 3 spec (`springdoc-openapi`) & full-stack HTTP Testcontainers integration tests.
 - [ ] **1e. Frontend integration:** Point the existing React app (`frontend/`) at the Spring Boot API using OpenAPI-generated TypeScript types.
 

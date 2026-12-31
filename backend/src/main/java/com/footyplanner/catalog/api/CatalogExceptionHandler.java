@@ -61,6 +61,12 @@ public class CatalogExceptionHandler {
         if (requiredType.getSimpleName().equals("LocalDate")) {
             return "an ISO date (YYYY-MM-DD)";
         }
+        if (requiredType == Double.class
+                || requiredType == double.class
+                || requiredType == Float.class
+                || requiredType == float.class) {
+            return "a number";
+        }
         if (Number.class.isAssignableFrom(requiredType) || requiredType.isPrimitive()) {
             return "an integer";
         }

@@ -3,6 +3,9 @@ package com.footyplanner.catalog.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.footyplanner.PostgresTestcontainersConfig;
+import com.footyplanner.catalog.domain.BoundingBox;
+import com.footyplanner.catalog.domain.CatalogStatusRepository;
+import com.footyplanner.catalog.domain.CatalogStatusSummary;
 import com.footyplanner.catalog.domain.Competition;
 import com.footyplanner.catalog.domain.CompetitionRepository;
 import com.footyplanner.catalog.domain.Fixture;
@@ -13,6 +16,7 @@ import com.footyplanner.catalog.domain.FixtureSort;
 import com.footyplanner.catalog.domain.FixtureStatusState;
 import com.footyplanner.catalog.domain.FixtureView;
 import com.footyplanner.catalog.domain.PageResult;
+import com.footyplanner.catalog.domain.RadiusFilter;
 import com.footyplanner.catalog.domain.Team;
 import com.footyplanner.catalog.domain.TeamRepository;
 import com.footyplanner.catalog.domain.Venue;
@@ -39,6 +43,9 @@ class JdbcFixtureQueryRepositoryIntegrationTest {
 
     @Autowired
     private FixtureQueryRepository fixtureQueryRepository;
+
+    @Autowired
+    private CatalogStatusRepository catalogStatusRepository;
 
     @Autowired
     private CompetitionRepository competitionRepository;
@@ -349,6 +356,242 @@ class JdbcFixtureQueryRepositoryIntegrationTest {
         assertThat(active).hasSize(25);
         assertThat(active).extracting(Competition::slug).doesNotContain("gre.1");
         assertThat(active).isSortedAccordingTo((a, b) -> Integer.compare(a.sortOrder(), b.sortOrder()));
+    }
+
+    @Test
+    void radiusSearchFiltersWithPostGisComputesRoundedDistanceAndSortsWithDeterministicTieBreakers() {
+        // Stamf Bridge (~6.1 km from Central London 51.5074, -0.1278)
+        // Emirates (~5.4 km from Central London)
+        // Amex Brighton (~72.4 km from Central London — outside 25 km radius)
+        // Un-geocoded venue (lat/lng null — excluded by spatial filter)
+        venueRepository.upsert(new Venue(
+                "stamford bridge|london|england",
+                "Stamford Bridge",
+                "London",
+                "England",
+                51.4817,
+                -0.1910,
+                VenuePrecision.STADIUM,
+                VenueSource.PHOTON,
+                1,
+                Instant.parse("2026-08-01T00:00:00Z"),
+                null));
+        venueRepository.upsert(new Venue(
+                "amex stadium|brighton|england",
+                "Amex Stadium",
+                "Brighton",
+                "England",
+                50.8616,
+                -0.0837,
+                VenuePrecision.STADIUM,
+                VenueSource.PHOTON,
+                1,
+                Instant.parse("2026-08-01T00:00:00Z"),
+                null));
+        venueRepository.upsert(new Venue(
+                "unknown ground|london|england",
+                "Unknown Ground",
+                "London",
+                "England",
+                null,
+                null,
+                null,
+                null,
+                0,
+                null,
+                null));
+
+        // Two fixtures at Emirates (same exact distance) to verify kickoff + espn_id tie-breakers
+        insertFixture(
+                "f-emirates-late",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "emirates stadium|london|england",
+                Instant.parse("2026-08-15T18:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-emirates-early-b",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "emirates stadium|london|england",
+                Instant.parse("2026-08-15T14:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-emirates-early-a",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "emirates stadium|london|england",
+                Instant.parse("2026-08-15T14:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-stamford",
+                "eng.1",
+                "t-che",
+                "t-ars",
+                "stamford bridge|london|england",
+                Instant.parse("2026-08-15T12:30:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-brighton",
+                "eng.1",
+                "t-che",
+                "t-ars",
+                "amex stadium|brighton|england",
+                Instant.parse("2026-08-15T15:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-ungeocoded",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "unknown ground|london|england",
+                Instant.parse("2026-08-15T15:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-null-venue",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                null,
+                Instant.parse("2026-08-15T15:00:00Z"),
+                FixtureStatusState.PRE);
+
+        FixtureSearchCriteria criteria = new FixtureSearchCriteria(
+                LocalDate.of(2026, 8, 15),
+                LocalDate.of(2026, 8, 15),
+                List.of(),
+                List.of(),
+                null,
+                FixtureSort.DISTANCE_ASC,
+                0,
+                50,
+                new RadiusFilter(51.5074, -0.1278, 25.0),
+                null);
+
+        PageResult<FixtureView> result = fixtureQueryRepository.search(criteria);
+
+        assertThat(result.totalElements()).isEqualTo(4);
+        // Stamford Bridge (~5.2 km) is closer to Central London than Emirates Stadium (~5.5 km);
+        // the three Emirates fixtures tie on exact distance and break ties by kickoff_at ASC, espn_id ASC.
+        assertThat(result.items())
+                .extracting(FixtureView::id)
+                .containsExactly("f-stamford", "f-emirates-early-a", "f-emirates-early-b", "f-emirates-late");
+
+        assertThat(result.items().get(0).distanceKm()).isEqualTo(5.2);
+        assertThat(result.items().get(1).distanceKm()).isEqualTo(5.5);
+        assertThat(result.items().get(0).distanceKm())
+                .isLessThan(result.items().get(1).distanceKm());
+
+        // Non-spatial findById leaves distanceKm null
+        assertThat(fixtureQueryRepository.findById("f-stamford").orElseThrow().distanceKm())
+                .isNull();
+    }
+
+    @Test
+    void viewportSearchAndCombinedSpatialFiltersMaintainAccurateCountAndNullDistanceWhenViewportOnly() {
+        venueRepository.upsert(new Venue(
+                "stamford bridge|london|england",
+                "Stamford Bridge",
+                "London",
+                "England",
+                51.4817,
+                -0.1910,
+                VenuePrecision.STADIUM,
+                VenueSource.PHOTON,
+                1,
+                Instant.parse("2026-08-01T00:00:00Z"),
+                null));
+
+        insertFixture(
+                "f-emirates",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "emirates stadium|london|england",
+                Instant.parse("2026-08-15T15:00:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-stamford",
+                "eng.1",
+                "t-che",
+                "t-ars",
+                "stamford bridge|london|england",
+                Instant.parse("2026-08-15T17:30:00Z"),
+                FixtureStatusState.PRE);
+        insertFixture(
+                "f-madrid",
+                "esp.1",
+                "t-rma",
+                "t-fcb",
+                "santiago bernabeu|madrid|spain",
+                Instant.parse("2026-08-15T20:00:00Z"),
+                FixtureStatusState.PRE);
+
+        // Viewport-only around Greater London
+        BoundingBox londonBox = new BoundingBox(51.3, -0.4, 51.7, 0.2);
+        PageResult<FixtureView> viewportOnly = fixtureQueryRepository.search(new FixtureSearchCriteria(
+                LocalDate.of(2026, 8, 15),
+                LocalDate.of(2026, 8, 15),
+                List.of(),
+                List.of(),
+                null,
+                FixtureSort.KICKOFF_ASC,
+                0,
+                1,
+                null,
+                londonBox));
+
+        assertThat(viewportOnly.totalElements()).isEqualTo(2);
+        assertThat(viewportOnly.totalPages()).isEqualTo(2);
+        assertThat(viewportOnly.items()).extracting(FixtureView::id).containsExactly("f-emirates");
+        assertThat(viewportOnly.items().getFirst().distanceKm()).isNull();
+
+        // Combined radius (25 km of Central London) + tight viewport around North London only (Emirates)
+        BoundingBox northLondonOnly = new BoundingBox(51.52, -0.15, 51.60, -0.05);
+        PageResult<FixtureView> combined = fixtureQueryRepository.search(new FixtureSearchCriteria(
+                LocalDate.of(2026, 8, 15),
+                LocalDate.of(2026, 8, 15),
+                List.of("eng.1"),
+                List.of(FixtureStatusState.PRE),
+                "Arsenal",
+                FixtureSort.DISTANCE_ASC,
+                0,
+                10,
+                new RadiusFilter(51.5074, -0.1278, 25.0),
+                northLondonOnly));
+
+        assertThat(combined.totalElements()).isEqualTo(1);
+        assertThat(combined.items()).extracting(FixtureView::id).containsExactly("f-emirates");
+        assertThat(combined.items().getFirst().distanceKm()).isNotNull();
+    }
+
+    @Test
+    void catalogStatusRepositoryCountsActiveCompetitionsFixturesGeocodedVenuesAndSyncedCrests() {
+        venueRepository.upsert(new Venue(
+                "ungeocoded|paris|france", "Ungeocoded", "Paris", "France", null, null, null, null, 0, null, null));
+        insertFixture(
+                "f-status-1",
+                "eng.1",
+                "t-ars",
+                "t-che",
+                "emirates stadium|london|england",
+                Instant.parse("2026-08-15T15:00:00Z"),
+                FixtureStatusState.PRE);
+        jdbcClient
+                .sql("UPDATE catalog.competitions SET active = FALSE WHERE slug = 'gre.1'")
+                .update();
+
+        CatalogStatusSummary summary = catalogStatusRepository.getSummary();
+
+        assertThat(summary.activeCompetitions()).isEqualTo(25);
+        assertThat(summary.fixtures()).isEqualTo(1);
+        assertThat(summary.venuesTotal()).isEqualTo(3);
+        assertThat(summary.venuesGeocoded()).isEqualTo(2);
+        assertThat(summary.teamsTotal()).isEqualTo(4);
+        assertThat(summary.teamsWithCrest()).isEqualTo(1);
     }
 
     private PageResult<FixtureView> searchPage(FixtureSort sort, int page, int size) {

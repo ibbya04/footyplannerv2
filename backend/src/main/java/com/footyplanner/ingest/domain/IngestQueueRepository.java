@@ -15,4 +15,6 @@ public interface IngestQueueRepository {
     int seedMissing(List<String> competitionSlugs, List<String> yearMonths, Instant defaultNextDueAt);
 
     int pruneBefore(String minYearMonth);
+
+    IngestQueueSummary getSummary(Instant asOf);
 }

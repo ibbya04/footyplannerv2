@@ -98,6 +98,14 @@ class JdbcIngestRunRepository implements IngestRunRepository {
                 .list();
     }
 
+    @Override
+    public Optional<IngestRun> findLatestFinished() {
+        return jdbcClient
+                .sql(SELECT_COLUMNS + "WHERE finished_at IS NOT NULL ORDER BY finished_at DESC, id DESC LIMIT 1")
+                .query(JdbcIngestRunRepository::mapRow)
+                .optional();
+    }
+
     private static IngestRun mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new IngestRun(
                 rs.getLong("id"),

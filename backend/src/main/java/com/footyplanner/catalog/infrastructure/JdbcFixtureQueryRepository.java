@@ -1,13 +1,14 @@
 package com.footyplanner.catalog.infrastructure;
 
+import com.footyplanner.catalog.domain.BoundingBox;
 import com.footyplanner.catalog.domain.FixtureQueryRepository;
 import com.footyplanner.catalog.domain.FixtureSearchCriteria;
-import com.footyplanner.catalog.domain.FixtureSort;
 import com.footyplanner.catalog.domain.FixtureStatusState;
 import com.footyplanner.catalog.domain.FixtureView;
 import com.footyplanner.catalog.domain.FixtureView.TeamView;
 import com.footyplanner.catalog.domain.FixtureView.VenueView;
 import com.footyplanner.catalog.domain.PageResult;
+import com.footyplanner.catalog.domain.RadiusFilter;
 import com.footyplanner.catalog.domain.VenuePrecision;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,7 +27,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcFixtureQueryRepository implements FixtureQueryRepository {
 
-    private static final String SELECT_PROJECTION =
+    private static final String BASE_SELECT_COLUMNS =
             """
             SELECT f.espn_id,
                    f.competition_slug,
@@ -57,7 +58,17 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
                    v.country        AS venue_country,
                    v.lat            AS venue_lat,
                    v.lng            AS venue_lng,
-                   v.precision      AS venue_precision
+                   v.precision      AS venue_precision,
+            """;
+
+    private static final String NULL_DISTANCE_COLUMN = "       CAST(NULL AS DOUBLE PRECISION) AS distance_meters\n";
+
+    private static final String RADIUS_DISTANCE_COLUMN =
+            """
+                   ST_Distance(
+                       v.location,
+                       ST_SetSRID(ST_MakePoint(:radiusLng, :radiusLat), 4326)::geography
+                   ) AS distance_meters
             """;
 
     private static final String FROM_JOIN_CLAUSE =
@@ -80,7 +91,14 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
 
         WhereClause where = buildWhereClause(criteria);
 
-        String countFrom = criteria.query() != null ? FROM_JOIN_CLAUSE : "FROM catalog.fixtures f\n";
+        String countFrom;
+        if (criteria.query() != null) {
+            countFrom = FROM_JOIN_CLAUSE;
+        } else if (criteria.hasSpatialFilter()) {
+            countFrom = "FROM catalog.fixtures f\nJOIN catalog.venues v ON v.venue_key = f.venue_key\n";
+        } else {
+            countFrom = "FROM catalog.fixtures f\n";
+        }
         String countSql = "SELECT COUNT(*) " + countFrom + where.sql();
 
         long totalElements = applyParams(jdbcClient.sql(countSql), where.params())
@@ -91,12 +109,21 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
             return PageResult.of(List.of(), criteria.page(), criteria.size(), 0);
         }
 
-        String orderBy = criteria.sort() == FixtureSort.KICKOFF_DESC
-                ? "ORDER BY f.kickoff_at DESC, f.espn_id ASC"
-                : "ORDER BY f.kickoff_at ASC, f.espn_id ASC";
+        String distanceColumn = criteria.radius() != null ? RADIUS_DISTANCE_COLUMN : NULL_DISTANCE_COLUMN;
+        String orderBy =
+                switch (criteria.sort()) {
+                    case KICKOFF_ASC -> "ORDER BY f.kickoff_at ASC, f.espn_id ASC";
+                    case KICKOFF_DESC -> "ORDER BY f.kickoff_at DESC, f.espn_id ASC";
+                    case DISTANCE_ASC -> "ORDER BY distance_meters ASC, f.kickoff_at ASC, f.espn_id ASC";
+                };
 
-        String pageSql =
-                SELECT_PROJECTION + FROM_JOIN_CLAUSE + where.sql() + "\n" + orderBy + "\nLIMIT :limit OFFSET :offset";
+        String pageSql = BASE_SELECT_COLUMNS
+                + distanceColumn
+                + FROM_JOIN_CLAUSE
+                + where.sql()
+                + "\n"
+                + orderBy
+                + "\nLIMIT :limit OFFSET :offset";
 
         Map<String, Object> pageParams = new LinkedHashMap<>(where.params());
         pageParams.put("limit", criteria.size());
@@ -112,7 +139,7 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
     @Override
     public Optional<FixtureView> findById(String espnId) {
         Objects.requireNonNull(espnId, "espnId must not be null");
-        String sql = SELECT_PROJECTION + FROM_JOIN_CLAUSE + "WHERE f.espn_id = :espnId";
+        String sql = BASE_SELECT_COLUMNS + NULL_DISTANCE_COLUMN + FROM_JOIN_CLAUSE + "WHERE f.espn_id = :espnId";
         return jdbcClient
                 .sql(sql)
                 .param("espnId", espnId)
@@ -151,6 +178,38 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
                         OR v.city ILIKE :query ESCAPE '\\'
                     )""");
             params.put("query", "%" + escapeLike(criteria.query()) + "%");
+        }
+
+        if (criteria.hasSpatialFilter()) {
+            sql.append(" AND v.location IS NOT NULL");
+        }
+
+        RadiusFilter radius = criteria.radius();
+        if (radius != null) {
+            sql.append(
+                    """
+                     AND ST_DWithin(
+                        v.location,
+                        ST_SetSRID(ST_MakePoint(:radiusLng, :radiusLat), 4326)::geography,
+                        :radiusMeters
+                    )""");
+            params.put("radiusLat", radius.lat());
+            params.put("radiusLng", radius.lng());
+            params.put("radiusMeters", radius.radiusMeters());
+        }
+
+        BoundingBox viewport = criteria.viewport();
+        if (viewport != null) {
+            sql.append(
+                    """
+                     AND ST_Intersects(
+                        v.location,
+                        ST_MakeEnvelope(:minLng, :minLat, :maxLng, :maxLat, 4326)::geography
+                    )""");
+            params.put("minLng", viewport.minLng());
+            params.put("minLat", viewport.minLat());
+            params.put("maxLng", viewport.maxLng());
+            params.put("maxLat", viewport.maxLat());
         }
 
         return new WhereClause(sql.toString(), params);
@@ -199,6 +258,9 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
                         rs.getObject("venue_lng", Double.class),
                         VenuePrecision.fromDb(rs.getString("venue_precision")));
 
+        Double distanceMeters = rs.getObject("distance_meters", Double.class);
+        Double distanceKm = distanceMeters == null ? null : Math.round((distanceMeters / 1000.0) * 10.0) / 10.0;
+
         return new FixtureView(
                 rs.getString("espn_id"),
                 rs.getString("competition_slug"),
@@ -213,7 +275,8 @@ class JdbcFixtureQueryRepository implements FixtureQueryRepository {
                 rs.getObject("away_score", Integer.class),
                 venue,
                 rs.getBoolean("neutral_site"),
-                rs.getString("espn_url"));
+                rs.getString("espn_url"),
+                distanceKm);
     }
 
     private record WhereClause(String sql, Map<String, Object> params) {}

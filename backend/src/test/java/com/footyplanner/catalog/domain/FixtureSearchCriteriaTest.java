@@ -119,4 +119,140 @@ class FixtureSearchCriteriaTest {
                             .containsExactlyInAnyOrder("to", "page", "size", "sort", "status");
                 });
     }
+
+    @Test
+    void acceptsValidRadiusAndViewportTogetherWithDistanceSort() {
+        FixtureSearchCriteria criteria = FixtureSearchCriteria.of(
+                LocalDate.of(2026, 8, 15),
+                LocalDate.of(2026, 8, 20),
+                null,
+                null,
+                null,
+                "distance_asc",
+                0,
+                25,
+                51.5074,
+                -0.1278,
+                50.0,
+                51.2,
+                -0.5,
+                51.8,
+                0.3,
+                TODAY);
+
+        assertThat(criteria.radius()).isEqualTo(new RadiusFilter(51.5074, -0.1278, 50.0));
+        assertThat(criteria.radius().radiusMeters()).isEqualTo(50_000.0);
+        assertThat(criteria.viewport()).isEqualTo(new BoundingBox(51.2, -0.5, 51.8, 0.3));
+        assertThat(criteria.sort()).isEqualTo(FixtureSort.DISTANCE_ASC);
+        assertThat(criteria.hasSpatialFilter()).isTrue();
+    }
+
+    @Test
+    void rejectsPartialRadiusParamsAndOutOfRangeRadiusBounds() {
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, 51.5, -0.1, null, null, null, null, null,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .hasMessageContaining("lat, lng, and radiusKm must all be provided together");
+
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, null, null, 25.0, null, null, null, null,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .hasMessageContaining("lat, lng, and radiusKm must all be provided together");
+
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, 91.0, -181.0, 501.0, null, null, null, null,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .satisfies(ex -> {
+                    InvalidFixtureQueryException q = (InvalidFixtureQueryException) ex;
+                    assertThat(q.violations())
+                            .extracting(InvalidFixtureQueryException.QueryViolation::field)
+                            .containsExactlyInAnyOrder("lat", "lng", "radiusKm");
+                });
+
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        Double.NaN,
+                        0.0,
+                        0.0,
+                        null,
+                        null,
+                        null,
+                        null,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .satisfies(ex -> {
+                    InvalidFixtureQueryException q = (InvalidFixtureQueryException) ex;
+                    assertThat(q.violations())
+                            .extracting(InvalidFixtureQueryException.QueryViolation::field)
+                            .containsExactlyInAnyOrder("lat", "radiusKm");
+                });
+    }
+
+    @Test
+    void rejectsPartialAndInvertedViewportParams() {
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, null, null, null, 51.2, -0.5, 51.8, null,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .hasMessageContaining("minLat, minLng, maxLat, and maxLng must all be provided together");
+
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, null, null, null, 52.0, 1.0, 51.0, -1.0, TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .satisfies(ex -> {
+                    InvalidFixtureQueryException q = (InvalidFixtureQueryException) ex;
+                    assertThat(q.violations())
+                            .extracting(InvalidFixtureQueryException.QueryViolation::field)
+                            .containsExactlyInAnyOrder("maxLat", "maxLng");
+                });
+
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null, null, null, null, null, null, null, null, null, null, null, -95.0, -200.0, 95.0, 200.0,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .satisfies(ex -> {
+                    InvalidFixtureQueryException q = (InvalidFixtureQueryException) ex;
+                    assertThat(q.violations())
+                            .extracting(InvalidFixtureQueryException.QueryViolation::field)
+                            .containsExactlyInAnyOrder("minLat", "maxLat", "minLng", "maxLng");
+                });
+    }
+
+    @Test
+    void rejectsDistanceSortWithoutRadiusParams() {
+        assertThatThrownBy(() -> FixtureSearchCriteria.of(
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "distance_asc",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        51.2,
+                        -0.5,
+                        51.8,
+                        0.3,
+                        TODAY))
+                .isInstanceOf(InvalidFixtureQueryException.class)
+                .satisfies(ex -> {
+                    InvalidFixtureQueryException q = (InvalidFixtureQueryException) ex;
+                    assertThat(q.violations()).hasSize(1);
+                    assertThat(q.violations().getFirst().field()).isEqualTo("sort");
+                    assertThat(q.violations().getFirst().message()).contains("requires lat, lng, and radiusKm");
+                });
+    }
 }

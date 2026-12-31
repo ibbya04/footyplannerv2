@@ -19,7 +19,9 @@ public record FixtureSearchCriteria(
         String query,
         FixtureSort sort,
         int page,
-        int size) {
+        int size,
+        RadiusFilter radius,
+        BoundingBox viewport) {
 
     public static final int DEFAULT_RANGE_DAYS = 14;
     public static final int MAX_RANGE_DAYS = 90;
@@ -35,6 +37,18 @@ public record FixtureSearchCriteria(
         Objects.requireNonNull(sort, "sort must not be null");
     }
 
+    public FixtureSearchCriteria(
+            LocalDate from,
+            LocalDate to,
+            List<String> competitions,
+            List<FixtureStatusState> statuses,
+            String query,
+            FixtureSort sort,
+            int page,
+            int size) {
+        this(from, to, competitions, statuses, query, sort, page, size, null, null);
+    }
+
     public static FixtureSearchCriteria of(
             LocalDate from,
             LocalDate to,
@@ -44,6 +58,42 @@ public record FixtureSearchCriteria(
             String sort,
             Integer page,
             Integer size,
+            LocalDate today) {
+        return of(
+                from,
+                to,
+                competitions,
+                statuses,
+                query,
+                sort,
+                page,
+                size,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                today);
+    }
+
+    public static FixtureSearchCriteria of(
+            LocalDate from,
+            LocalDate to,
+            List<String> competitions,
+            List<String> statuses,
+            String query,
+            String sort,
+            Integer page,
+            Integer size,
+            Double lat,
+            Double lng,
+            Double radiusKm,
+            Double minLat,
+            Double minLng,
+            Double maxLat,
+            Double maxLng,
             LocalDate today) {
         Objects.requireNonNull(today, "today must not be null");
 
@@ -104,6 +154,13 @@ public record FixtureSearchCriteria(
             }
         }
 
+        RadiusFilter resolvedRadius = parseRadius(lat, lng, radiusKm, violations);
+        BoundingBox resolvedViewport = parseViewport(minLat, minLng, maxLat, maxLng, violations);
+
+        if (resolvedSort == FixtureSort.DISTANCE_ASC && resolvedRadius == null) {
+            violations.add(new QueryViolation("sort", "sort 'distance_asc' requires lat, lng, and radiusKm"));
+        }
+
         if (!violations.isEmpty()) {
             throw new InvalidFixtureQueryException(violations);
         }
@@ -127,7 +184,90 @@ public record FixtureSearchCriteria(
                 resolvedQuery,
                 resolvedSort,
                 resolvedPage,
-                resolvedSize);
+                resolvedSize,
+                resolvedRadius,
+                resolvedViewport);
+    }
+
+    private static RadiusFilter parseRadius(Double lat, Double lng, Double radiusKm, List<QueryViolation> violations) {
+        boolean anyPresent = lat != null || lng != null || radiusKm != null;
+        if (!anyPresent) {
+            return null;
+        }
+
+        boolean allPresent = lat != null && lng != null && radiusKm != null;
+        if (!allPresent) {
+            violations.add(new QueryViolation("radiusKm", "lat, lng, and radiusKm must all be provided together"));
+            return null;
+        }
+
+        boolean valid = true;
+        if (!Double.isFinite(lat) || lat < -90.0 || lat > 90.0) {
+            violations.add(new QueryViolation("lat", "must be between -90 and 90"));
+            valid = false;
+        }
+        if (!Double.isFinite(lng) || lng < -180.0 || lng > 180.0) {
+            violations.add(new QueryViolation("lng", "must be between -180 and 180"));
+            valid = false;
+        }
+        if (!Double.isFinite(radiusKm) || radiusKm <= 0.0 || radiusKm > RadiusFilter.MAX_RADIUS_KM) {
+            violations.add(new QueryViolation(
+                    "radiusKm", "must be greater than 0 and at most " + (int) RadiusFilter.MAX_RADIUS_KM));
+            valid = false;
+        }
+
+        return valid ? new RadiusFilter(lat, lng, radiusKm) : null;
+    }
+
+    private static BoundingBox parseViewport(
+            Double minLat, Double minLng, Double maxLat, Double maxLng, List<QueryViolation> violations) {
+        boolean anyPresent = minLat != null || minLng != null || maxLat != null || maxLng != null;
+        if (!anyPresent) {
+            return null;
+        }
+
+        boolean allPresent = minLat != null && minLng != null && maxLat != null && maxLng != null;
+        if (!allPresent) {
+            violations.add(
+                    new QueryViolation("minLat", "minLat, minLng, maxLat, and maxLng must all be provided together"));
+            return null;
+        }
+
+        boolean valid = true;
+        boolean latValid = true;
+        if (!Double.isFinite(minLat) || minLat < -90.0 || minLat > 90.0) {
+            violations.add(new QueryViolation("minLat", "must be between -90 and 90"));
+            latValid = false;
+        }
+        if (!Double.isFinite(maxLat) || maxLat < -90.0 || maxLat > 90.0) {
+            violations.add(new QueryViolation("maxLat", "must be between -90 and 90"));
+            latValid = false;
+        }
+        if (latValid && minLat > maxLat) {
+            violations.add(new QueryViolation("maxLat", "must not be less than 'minLat'"));
+            latValid = false;
+        }
+
+        boolean lngValid = true;
+        if (!Double.isFinite(minLng) || minLng < -180.0 || minLng > 180.0) {
+            violations.add(new QueryViolation("minLng", "must be between -180 and 180"));
+            lngValid = false;
+        }
+        if (!Double.isFinite(maxLng) || maxLng < -180.0 || maxLng > 180.0) {
+            violations.add(new QueryViolation("maxLng", "must be between -180 and 180"));
+            lngValid = false;
+        }
+        if (lngValid && minLng > maxLng) {
+            violations.add(new QueryViolation("maxLng", "must not be less than 'minLng'"));
+            lngValid = false;
+        }
+
+        valid = latValid && lngValid;
+        return valid ? new BoundingBox(minLat, minLng, maxLat, maxLng) : null;
+    }
+
+    public boolean hasSpatialFilter() {
+        return radius != null || viewport != null;
     }
 
     public Instant fromInclusive() {

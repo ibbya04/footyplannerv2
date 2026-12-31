@@ -17,6 +17,7 @@ Short records of the architectural decisions shaping FootyPlanner v2: context, d
 | [0011](0011-upstream-resilience-with-resilience4j.md)      | Upstream HTTP resilience with Resilience4j     | Accepted | Moderate      |
 | [0012](0012-ingestion-scheduling-and-queue-orchestration.md) | Ingestion scheduling and queue orchestration | Accepted | Moderate      |
 | [0013](0013-catalog-read-api-contract-and-projections.md)  | Catalog read API contract, projections, and error handling | Accepted | Moderate      |
+| [0014](0014-spatial-fixture-search-and-status-boundary.md) | Spatial fixture search and `/api/v1/status` boundary | Accepted | Moderate      |
 
 ## Template
 

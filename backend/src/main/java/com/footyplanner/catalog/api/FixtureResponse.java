@@ -16,7 +16,8 @@ public record FixtureResponse(
         ScoreResponse score,
         VenueResponse venue,
         boolean neutral,
-        String url) {
+        String url,
+        Double distanceKm) {
 
     public record FixtureStatusResponse(String state, String name, String detail) {}
 
@@ -42,7 +43,8 @@ public record FixtureResponse(
                 score,
                 toVenueResponse(view.venue()),
                 view.neutralSite(),
-                view.espnUrl());
+                view.espnUrl(),
+                view.distanceKm());
     }
 
     private static TeamResponse toTeamResponse(TeamView team, CrestUrlResolver crestUrlResolver) {

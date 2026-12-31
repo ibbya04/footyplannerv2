@@ -17,7 +17,8 @@ public record FixtureView(
         Integer awayScore,
         VenueView venue,
         boolean neutralSite,
-        String espnUrl) {
+        String espnUrl,
+        Double distanceKm) {
 
     public FixtureView {
         Objects.requireNonNull(id, "id must not be null");

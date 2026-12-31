@@ -50,10 +50,32 @@ public class CatalogController {
             @RequestParam(name = "q", required = false) String query,
             @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(name = "page", required = false) Integer page,
-            @RequestParam(name = "size", required = false) Integer size) {
+            @RequestParam(name = "size", required = false) Integer size,
+            @RequestParam(name = "lat", required = false) Double lat,
+            @RequestParam(name = "lng", required = false) Double lng,
+            @RequestParam(name = "radiusKm", required = false) Double radiusKm,
+            @RequestParam(name = "minLat", required = false) Double minLat,
+            @RequestParam(name = "minLng", required = false) Double minLng,
+            @RequestParam(name = "maxLat", required = false) Double maxLat,
+            @RequestParam(name = "maxLng", required = false) Double maxLng) {
         LocalDate today = LocalDate.now(clock);
-        FixtureSearchCriteria criteria =
-                FixtureSearchCriteria.of(from, to, competitions, statuses, query, sort, page, size, today);
+        FixtureSearchCriteria criteria = FixtureSearchCriteria.of(
+                from,
+                to,
+                competitions,
+                statuses,
+                query,
+                sort,
+                page,
+                size,
+                lat,
+                lng,
+                radiusKm,
+                minLat,
+                minLng,
+                maxLat,
+                maxLng,
+                today);
 
         PageResult<FixtureView> result = catalogQueryService.searchFixtures(criteria);
         List<FixtureResponse> items = result.items().stream()

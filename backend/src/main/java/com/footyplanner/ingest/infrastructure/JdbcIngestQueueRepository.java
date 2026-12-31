@@ -3,6 +3,7 @@ package com.footyplanner.ingest.infrastructure;
 import com.footyplanner.ingest.domain.IngestQueueItem;
 import com.footyplanner.ingest.domain.IngestQueueRepository;
 import com.footyplanner.ingest.domain.IngestQueueStatus;
+import com.footyplanner.ingest.domain.IngestQueueSummary;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -119,6 +120,24 @@ class JdbcIngestQueueRepository implements IngestQueueRepository {
                 .sql("DELETE FROM ingest.ingest_queue WHERE year_month < :minYearMonth")
                 .param("minYearMonth", minYearMonth)
                 .update();
+    }
+
+    @Override
+    public IngestQueueSummary getSummary(Instant asOf) {
+        return jdbcClient
+                .sql(
+                        """
+                        SELECT
+                            COUNT(*) AS total,
+                            COUNT(*) FILTER (WHERE next_due_at <= :asOf) AS due,
+                            COUNT(*) FILTER (WHERE last_status = 'error') AS errored,
+                            COUNT(*) FILTER (WHERE last_fetched_at IS NULL) AS never_fetched
+                        FROM ingest.ingest_queue
+                        """)
+                .param("asOf", toOffsetDateTime(asOf), Types.TIMESTAMP_WITH_TIMEZONE)
+                .query((rs, rowNum) -> new IngestQueueSummary(
+                        rs.getLong("total"), rs.getLong("due"), rs.getLong("errored"), rs.getLong("never_fetched")))
+                .single();
     }
 
     private static IngestQueueItem mapRow(ResultSet rs, int rowNum) throws SQLException {

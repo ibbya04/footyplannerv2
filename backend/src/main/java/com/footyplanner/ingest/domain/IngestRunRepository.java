@@ -19,4 +19,6 @@ public interface IngestRunRepository {
     Optional<IngestRun> findById(long id);
 
     List<IngestRun> findRecent(int limit);
+
+    Optional<IngestRun> findLatestFinished();
 }

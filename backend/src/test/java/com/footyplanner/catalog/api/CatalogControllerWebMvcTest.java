@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.footyplanner.catalog.application.CatalogQueryService;
+import com.footyplanner.catalog.domain.BoundingBox;
 import com.footyplanner.catalog.domain.Competition;
 import com.footyplanner.catalog.domain.FixtureNotFoundException;
 import com.footyplanner.catalog.domain.FixtureSearchCriteria;
@@ -19,6 +20,7 @@ import com.footyplanner.catalog.domain.FixtureView;
 import com.footyplanner.catalog.domain.FixtureView.TeamView;
 import com.footyplanner.catalog.domain.FixtureView.VenueView;
 import com.footyplanner.catalog.domain.PageResult;
+import com.footyplanner.catalog.domain.RadiusFilter;
 import com.footyplanner.catalog.domain.VenuePrecision;
 import java.time.Clock;
 import java.time.Instant;
@@ -211,6 +213,62 @@ class CatalogControllerWebMvcTest {
     }
 
     @Test
+    void searchFixturesWithSpatialParamsBindsAndSerializesDistanceKm() throws Exception {
+        FixtureView fixture = sampleFixture("7001", 5.4);
+        when(catalogQueryService.searchFixtures(any())).thenReturn(PageResult.of(List.of(fixture), 0, 50, 1));
+
+        mockMvc.perform(get("/api/v1/fixtures")
+                        .param("lat", "51.5074")
+                        .param("lng", "-0.1278")
+                        .param("radiusKm", "25")
+                        .param("minLat", "51.2")
+                        .param("minLng", "-0.5")
+                        .param("maxLat", "51.8")
+                        .param("maxLng", "0.3")
+                        .param("sort", "distance_asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].id").value("7001"))
+                .andExpect(jsonPath("$.items[0].distanceKm").value(5.4));
+
+        verify(catalogQueryService)
+                .searchFixtures(new FixtureSearchCriteria(
+                        LocalDate.of(2026, 8, 15),
+                        LocalDate.of(2026, 8, 29),
+                        List.of(),
+                        List.of(),
+                        null,
+                        FixtureSort.DISTANCE_ASC,
+                        0,
+                        50,
+                        new RadiusFilter(51.5074, -0.1278, 25.0),
+                        new BoundingBox(51.2, -0.5, 51.8, 0.3)));
+    }
+
+    @Test
+    void searchFixturesWithInvalidSpatialParamsReturns400Rfc7807ProblemDetail() throws Exception {
+        mockMvc.perform(get("/api/v1/fixtures").param("lat", "51.5").param("lng", "-0.1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:footyplanner:problem:invalid-query"))
+                .andExpect(jsonPath("$.errors[0].field").value("radiusKm"));
+
+        mockMvc.perform(get("/api/v1/fixtures").param("sort", "distance_asc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:footyplanner:problem:invalid-query"))
+                .andExpect(jsonPath("$.errors[0].field").value("sort"));
+
+        mockMvc.perform(get("/api/v1/fixtures").param("lat", "not-a-number"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:footyplanner:problem:invalid-query"))
+                .andExpect(jsonPath("$.detail").value("Invalid value for parameter 'lat': expected a number"))
+                .andExpect(jsonPath("$.errors[0].field").value("lat"));
+
+        verifyNoInteractions(catalogQueryService);
+    }
+
+    @Test
     void unknownEndpointReturns404Rfc7807ProblemDetail() throws Exception {
         mockMvc.perform(get("/api/v1/does-not-exist"))
                 .andExpect(status().isNotFound())
@@ -220,6 +278,10 @@ class CatalogControllerWebMvcTest {
     }
 
     private static FixtureView sampleFixture(String id) {
+        return sampleFixture(id, null);
+    }
+
+    private static FixtureView sampleFixture(String id, Double distanceKm) {
         return new FixtureView(
                 id,
                 "eng.1",
@@ -234,6 +296,7 @@ class CatalogControllerWebMvcTest {
                 null,
                 new VenueView("Emirates Stadium", "London", "England", 51.5549, -0.1084, VenuePrecision.STADIUM),
                 false,
-                "https://www.espn.com/soccer/match/_/gameId/" + id);
+                "https://www.espn.com/soccer/match/_/gameId/" + id,
+                distanceKm);
     }
 }

@@ -7,6 +7,7 @@ import com.footyplanner.PostgresTestcontainersConfig;
 import com.footyplanner.ingest.domain.IngestQueueItem;
 import com.footyplanner.ingest.domain.IngestQueueRepository;
 import com.footyplanner.ingest.domain.IngestQueueStatus;
+import com.footyplanner.ingest.domain.IngestQueueSummary;
 import com.footyplanner.ingest.domain.IngestRun;
 import com.footyplanner.ingest.domain.IngestRunRepository;
 import com.footyplanner.ingest.domain.IngestRunStatus;
@@ -191,5 +192,58 @@ class IngestPersistenceIntegrationTest {
                         .sql("INSERT INTO ingest.ingest_runs (run_type, status) VALUES ('invalid_type', 'running')")
                         .update())
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void findLatestFinishedIgnoresRunningRunsAndReturnsMostRecentCompletedRun() {
+        assertThat(runRepository.findLatestFinished()).isEmpty();
+
+        IngestRun first = runRepository.start(IngestRunType.SWEEP, "eng.1/2026-11");
+        runRepository.finish(first.id(), IngestRunStatus.OK, 10, 1, 0, 2, null);
+
+        IngestRun second = runRepository.start(IngestRunType.LIVE_REFRESH, "esp.1/2026-11");
+        runRepository.finish(second.id(), IngestRunStatus.ERROR, 0, 0, 0, 0, "ESPN 503");
+
+        // In-flight run should NOT shadow the latest finished run
+        runRepository.start(IngestRunType.SWEEP, "ger.1/2026-11");
+
+        IngestRun latest = runRepository.findLatestFinished().orElseThrow();
+        assertThat(latest.id()).isEqualTo(second.id());
+        assertThat(latest.status()).isEqualTo(IngestRunStatus.ERROR);
+        assertThat(latest.errorMessage()).isEqualTo("ESPN 503");
+    }
+
+    @Test
+    void queueSummaryCountsTotalDueErroredAndNeverFetchedItems() {
+        Instant asOf = Instant.parse("2026-11-01T12:00:00Z");
+
+        // Due & never fetched
+        queueRepository.upsert(
+                new IngestQueueItem("eng.1", "2026-11", Instant.parse("2026-11-01T11:00:00Z"), null, null, 0, null));
+        // Due & errored (fetched previously)
+        queueRepository.upsert(new IngestQueueItem(
+                "esp.1",
+                "2026-11",
+                Instant.parse("2026-11-01T12:00:00Z"),
+                Instant.parse("2026-11-01T10:00:00Z"),
+                IngestQueueStatus.ERROR,
+                2,
+                "HTTP 503"));
+        // Not due yet & OK
+        queueRepository.upsert(new IngestQueueItem(
+                "ger.1",
+                "2026-11",
+                Instant.parse("2026-11-01T18:00:00Z"),
+                Instant.parse("2026-11-01T11:30:00Z"),
+                IngestQueueStatus.OK,
+                0,
+                null));
+
+        IngestQueueSummary summary = queueRepository.getSummary(asOf);
+
+        assertThat(summary.total()).isEqualTo(3);
+        assertThat(summary.due()).isEqualTo(2);
+        assertThat(summary.errored()).isEqualTo(1);
+        assertThat(summary.neverFetched()).isEqualTo(1);
     }
 }
