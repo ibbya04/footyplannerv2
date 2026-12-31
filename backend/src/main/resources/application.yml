@@ -1,6 +1,9 @@
 spring:
   application:
     name: footyplanner
+  mvc:
+    problemdetails:
+      enabled: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/footyplanner}
     username: ${DB_USER:footyplanner}
@@ -27,6 +30,10 @@ management:
   health:
     circuitbreakers:
       enabled: true
+
+catalog:
+  crests:
+    public-base-url: ${CRESTS_PUBLIC_BASE_URL:http://localhost:9000/footyplanner-crests}
 
 ingest:
   espn:
